@@ -1,0 +1,15 @@
+/* the name that breaks: a canvas for the loose tiles, over the hero and the top of the reel, and one plain button */
+.hero { position: relative; }
+.name-fall { position: absolute; left: 0; z-index: 4; pointer-events: none; max-width: none; display: none; }
+.name-fall.on { display: block; }
+.name-back { position: absolute; z-index: 5; background: var(--page); border: 0; padding: 7px 8px; margin: 0; font-size: var(--t-s); font-weight: 700; line-height: 1.2; white-space: nowrap; text-decoration: underline; text-underline-offset: .2em; }
+.name-back:hover { text-decoration-thickness: .16em; }
+/* on a phone it sits at the page edge, clear of the tile that hangs loose */
+.name-back.tight { right: 3px; padding-inline: 2px; font-size: 15px; }
+.name-back[hidden] { display: none; }
+.name-live .name canvas { touch-action: pan-y pinch-zoom; }
+.name-tile, .name-tile * { cursor: pointer !important; }
+.name-loose, .name-loose * { cursor: grab !important; }
+.name-drag, .name-drag * { cursor: grabbing !important; user-select: none; }
+/* a comfortable target for a finger without a bigger box */
+.name-back::after { content: ""; position: absolute; inset: -8px 0; }
