@@ -174,10 +174,14 @@ footer .todo { font-weight: 400; font-stretch: 100%; }
 
 .sec blockquote cite { display: block; font-style: normal; font-size: var(--t-s); font-weight: 400; color: var(--soft); margin-top: 8px; }
 .band strong { font-weight: 750; }
-/* the name is text first; the mosaic covers it once drawn */
+/* the name is text for readers and search; with scripts on only the mosaic shows, and the text appears only if the mosaic can't */
 .name { margin: 0; container-type: inline-size; }
 .name span { position: absolute; left: 0; top: 0; width: min-content; font-size: 20.2cqw; line-height: .79; font-weight: 900; font-stretch: 125%; letter-spacing: -.03em; }
-.name.drawn span { color: transparent; user-select: none; }
+.js .name span { color: transparent; user-select: none; }
+.js .name:not(.drawn) span { animation: late 0s 8s forwards; }
+.js .name.plain span { color: inherit; user-select: auto; }
+@keyframes late { to { color: var(--ink); } }
+.js .name:not(.drawn) canvas { visibility: hidden; }
 .name canvas { position: relative; }
 /* nothing that needs the script shows without it */
 html:not(.js) :is(.go, #clips, .roles, .marks, .snd) { display: none; }

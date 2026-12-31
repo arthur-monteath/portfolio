@@ -60,6 +60,7 @@ $$(".roles button").forEach(b => b.addEventListener("click", () => {
 const cv = $(".name canvas");
 if (cv) {
   const W = JSON.parse($("#wall").textContent), g = cv.getContext("2d"), peek = $(".peek"), TW = 64, TH = 36;
+  const parsed = new Promise(ok => addEventListener("DOMContentLoaded", ok));
   const load = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; });
   Promise.all([load("img/tiles.jpg"), load("img/name.webp")]).then(([tiles, mask]) => {
     const sheet = () => { const c = document.createElement("canvas"); return [c, c.getContext("2d")]; };
@@ -118,7 +119,11 @@ if (cv) {
     cv.addEventListener("pointerleave", () => { if (M.hold) return; hot = -1; peek.classList.remove("on"); paint(); });
     let finger = false; cv.addEventListener("pointerdown", e => finger = e.pointerType === "touch");
     cv.addEventListener("click", e => { const k = finger ? -1 : at(e); if (k >= 0) location.href = W[k].href; });
+    /* play/name.js lets the tiles fly in, so it decides when the name appears; without it, or if it is late, the name just appears */
+    M.reveal = () => cv.parentNode.classList.add("drawn");
     M.at = at; M.ic = ic; window.Mosaic = M; lay(); dispatchEvent(new Event("mosaic"));
-    new ResizeObserver(lay).observe(cv); cv.parentNode.classList.add("drawn");
-  }).catch(() => {});
+    new ResizeObserver(lay).observe(cv);
+    const go = () => { if (!M.after) window.Play?.ideas.some(i => i.id === "name" && i.live) ? setTimeout(M.reveal, 2500) : M.reveal(); };
+    parsed.then(go);
+  }).catch(() => cv.parentNode.classList.add("plain"));
 }

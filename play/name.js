@@ -204,7 +204,7 @@ function ride(dt) {
 }
 /* at once, without moving anything */
 function mend() {
-  cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); clearTimeout(tap?.t); hangs.forEach(h => clearInterval(h.t)); pieces = []; hangs = []; lift = null; grab = null; whole = false; told = true; pile.fill(0); M.gone.fill(0); if (over) leave(); btn.hidden = true; M.draw(); ov.classList.remove("on"); invite();
+  cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); clearTimeout(tap?.t); hangs.forEach(h => clearInterval(h.t)); pieces = []; hangs = []; lift = null; grab = null; M.busy = whole = false; told = true; pile.fill(0); M.gone.fill(0); if (over) leave(); btn.hidden = true; M.draw(); ov.classList.remove("on"); invite();
 }
 
 /* ---------- drawing ---------- */
@@ -233,7 +233,7 @@ function frame(t) {
   for (let n = Math.max(1, Math.ceil(dt / .017)), k = 0; k < n; k++) move(dt / n);
   if (whole) ride(dt); if (lift?.back) snap(dt);
   const busy = lift || pieces.some(p => p.st === "fly" || p.st === "home" || p.st === "held");
-  if (!busy && whole && !pieces.length) { whole = false; ov.classList.remove("on"); pile.fill(0); btn.hidden = true; told = true; M.hold = false; if (!hangs.some(h => h.first)) invite(); return; }
+  if (!busy && whole && !pieces.length) { M.busy = whole = false; ov.classList.remove("on"); pile.fill(0); btn.hidden = true; told = true; M.hold = false; if (!hangs.some(h => h.first)) invite(); return; }
   draw();
   if (busy) raf = requestAnimationFrame(frame); else if (!pieces.length) { ov.classList.remove("on"); if (!hangs.some(h => !h.first)) btn.hidden = true; } else tell();
 }
@@ -364,26 +364,27 @@ function knock(h) {
   const id = setTimeout(() => { if (live && !whole && pieces.includes(p)) near.forEach(n => hang(n, pick([-1, 1]), pick([1, 2]))); }, Play.calm ? 0 : 260); offs.push(() => clearTimeout(id));
 }
 
-/* ---------- first visit: the name is put together ---------- */
+/* ---------- arriving: the pictures fly up and form the name ---------- */
 function assemble() {
-  try { if (sessionStorage.getItem("name-in")) return false; sessionStorage.setItem("name-in", "1"); } catch { return false; }
-  if (quiet() || document.hidden || scrollY > 20 || location.hash.length > 1 || performance.now() > 6000) return false;
+  /* on every visit and reload, but not when coming back from a project page */
+  const how = performance.getEntriesByType("navigation")[0]?.type, inside = document.referrer.startsWith(location.origin + "/");
+  if (M.cv.parentNode.classList.contains("drawn") || how === "back_forward" || how !== "reload" && inside || quiet() || document.hidden || scrollY > 20 || location.hash.length > 1) return false;
   /* on a very wide screen one picture brings its neighbours along, so there are never more than about 800 in the air */
   const each = Math.ceil(ink.length / 800);
   ink.forEach((o, n) => { take(o, true); if (n % each) return; const p = piece(o, 0, 0, 0, false); p.lie = geo.cw * rnd(1.6, 3.4); p.x = clamp(o.x + rnd(-150, 150), 10, geo.w - 10); p.y = geo.ledge - rnd(4, 30); p.s = p.lie; p.also = ink.slice(n + 1, n + each); p.a = 0; fly(p, (o.x - geo.nx) / geo.nw * .62 + (geo.ny + geo.nh - o.y) / geo.nh * .14 + rnd(0, .05), rnd(.24, .3)); });
-  M.draw(); whole = true; go(); return true;
+  M.draw(); M.busy = whole = true; go(); return true;
 }
 
 /* ---------- on and off ---------- */
 function setup() {
-  cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); hangs?.forEach(h => clearInterval(h.t)); pieces = []; hangs = []; lift = grab = over = null; whole = false; told = true; M.hold = false; M.gone.fill(0); btn.hidden = true; ov.classList.remove("on"); root.remove("name-tile", "name-loose", "name-drag"); clearTimeout(tap?.t); tap = 0; allBack(); measure(); survey();
+  cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); hangs?.forEach(h => clearInterval(h.t)); pieces = []; hangs = []; lift = grab = over = null; M.busy = whole = false; told = true; M.hold = false; M.gone.fill(0); btn.hidden = true; ov.classList.remove("on"); root.remove("name-tile", "name-loose", "name-drag"); clearTimeout(tap?.t); tap = 0; allBack(); measure(); survey();
 }
 function begin() {
   if (!live || M) return; M = window.Mosaic; if (!M) return;
   hero = document.querySelector(".hero"); ov = Object.assign(document.createElement("canvas"), { className: "name-fall" }); ov.setAttribute("aria-hidden", "true"); c = ov.getContext("2d");
   btn = Object.assign(document.createElement("button"), { className: "name-back", type: "button", textContent: WORDS.back, hidden: true }); hero.append(ov, btn); root.add("name-live");
   setup(); M.after = paintHangs; M.laid = () => { setup(); invite(); };
-  if (!assemble()) { M.draw(); invite(); } wobble();
+  if (!assemble()) { M.draw(); invite(); } M.reveal(); wobble();
   const on = (t, n, f, o) => { t.addEventListener(n, f, o); offs.push(() => t.removeEventListener(n, f, o)); };
   on(window, "pointermove", drag, { capture: true, passive: true }); on(window, "pointerdown", down, true); on(window, "pointerup", up, true); on(window, "pointercancel", e => { if (grab && e.pointerId === grab.id) { const G = grab; G.t = -1e9; up(e); up.last = null; } }, true); on(window, "click", click, true);
   on(window, "mousedown", e => { if (grab) e.preventDefault(); }, true); on(M.cv, "dragstart", e => e.preventDefault()); on(btn, "click", () => repair());
