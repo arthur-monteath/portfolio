@@ -6,7 +6,6 @@
 const WORDS = {
   title: "The name that breaks",
   blurb: "Grab a letter and shake it, double-click it, or start with the tile that hangs loose. It repairs itself.",
-  back: "Put it back",
 };
 const PULL = 2500, WAIT = 12000, SHOW = 3500, TURN = Math.PI / 8;   /* gravity px/s², time until it repairs itself, how long the pile stays at least, one hard step of spin */
 /* where each letter sits in name.webp: first and last x, and the line */
@@ -14,7 +13,7 @@ const LETTERS = [[0, 331, 0], [331, 481, 0], [481, 645, 0], [645, 901, 0], [901,
 const LOOSE = [1296, 118];                                      /* the tile that is already hanging: end of the last r in Arthur */
 
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = a => a[Math.random() * a.length | 0];
-let M, hero, ov, c, btn, offs = [], live = false, seen = true;
+let M, hero, ov, c, offs = [], live = false, seen = true;
 let geo, cells, ink, pieces, hangs, lift, grab, over, pile, stills;
 let raf = 0, last = 0, timer = 0, wob = 0, tap = 0, fixing = false, stale = [], hush = 0, toldAt = 0, told = true, whole = false, muteClick = false, said = false;
 const quiet = () => Play.calm || Play.still;
@@ -25,12 +24,11 @@ function measure() {
   const X = v => v - h.left, Y = v => v + scrollY, beside = t.left > n.right - 4, small = n.width < 600;
   geo = { w: Math.floor(h.width), top: Y(h.top), nx: X(n.left), ny: Y(n.top), nw: n.width, nh: n.height, ledge: Math.round(Y(r.top)), l: X(r.left), r: X(r.right), small,
     wall: beside ? X(t.left) - 10 : 0, wallTop: Y(t.top), cw: M.cell / M.d, ch: M.cell / M.d * 9 / 16, d: M.d };
-  geo.h = Math.ceil(geo.ledge + Math.min(260, r.height * .42));
+  geo.h = Math.max(Math.ceil(geo.ledge + Math.min(260, r.height * .42)), innerHeight);      /* down to the bottom of the screen, so tiles come and go under its edge */
   geo.most = beside ? n.height * .62 : Math.max(12, geo.ledge - Y(t.bottom) - 24);      /* how high the pile may get; the rest goes over the edge */
   if (small) { geo.l = 0; geo.r = geo.w; }
   ov.style.top = -geo.top + "px"; ov.style.width = geo.w + "px"; ov.style.height = geo.h + "px";
   ov.width = geo.w * geo.d; ov.height = geo.h * geo.d;
-  btn.classList.toggle("tight", small); btn.style.left = small ? "" : geo.nx + geo.nw * 1352 / 1800 - 8 + "px"; btn.style.top = Math.round(geo.ny - geo.top + geo.nh * 271 / 573 - 31) + "px";
   pile = new Float32Array(Math.ceil(geo.w / 6) + 1);
 }
 /* which cells carry ink, how much, and to which letter they belong; slivers travel with a neighbour */
@@ -125,9 +123,9 @@ function kick(x, y, r, vx, vy) {
   hit.forEach(p => { p.st = "fly"; p.hits = 1; p.slides = 0; p.vx = clamp(vx * .4, -500, 500) + (p.x - x) * 2 + rnd(-90, 90); p.vy = -rnd(160, 460); });
   rebuild(); broken();
 }
-function broken() { told = false; whole = false; btn.hidden = false; arm(); if (quiet() && Play.calm) return settleNow(); go(); }
-/* it repairs itself, later if the little Arthur is around to do it, and never under the visitor's hand */
-const arm = (ms = Play.ideas.some(i => i.id === "buddy" && i.live) ? WAIT + 9000 : WAIT, swept) => { clearTimeout(timer); timer = setTimeout(() => { if (!pieces.length) return; if (over || grab || lift) return arm(2500, swept); if (Play.calm && seen && !swept) return arm(3000); repair(swept); }, ms); };
+function broken() { told = false; whole = false; arm(); if (quiet() && Play.calm) return settleNow(); go(); }
+/* the little Arthur sweeps and the name repairs itself (see "fixed" at the end); this timer is for when he can't, and it never acts under the visitor's hand */
+const arm = (ms = Play.ideas.some(i => i.id === "buddy" && i.live) ? WAIT + 9000 : WAIT, swept) => { clearTimeout(timer); timer = setTimeout(() => { if (!pieces.length && !hangs.some(h => !h.first)) return; if (over || grab || lift) return arm(2500, swept); repair(swept); }, ms); };
 /* whoever heard that it broke also hears that it is whole again, however that came about */
 const allBack = () => { if (!said) return; said = false; fixing = true; Play.emit("fixed"); fixing = false; };
 /* reduced motion: straight to where everything comes to lie */
@@ -183,7 +181,7 @@ function move(dt) {
 
 /* ---------- putting it back ---------- */
 function repair(byHim) {
-  if (lift || !pieces.length && !hangs.some(h => !h.first)) return; clearTimeout(timer); if (over) leave(); btn.hidden = true;
+  if (lift || !pieces.length && !hangs.some(h => !h.first)) return; clearTimeout(timer); if (over) leave();
   if (byHim) said = false; else { said = true; allBack(); }
   if (quiet() || !seen || document.hidden) return mend();
   /* crooked tiles straighten up first, then letter after letter, each built from the bottom like bricks */
@@ -191,20 +189,20 @@ function repair(byHim) {
   const q = pieces.slice().sort((a, b) => a.o.L - b.o.L || b.o.y - a.o.y || a.o.x - b.o.x), span = Math.min(1.4, .3 + q.length * .013);
   q.forEach((p, n) => fly(p, n / q.length * span, rnd(.24, .3))); whole = true; go();
 }
-function fly(p, delay, time) { p.st = "home"; p.u = -delay / time; p.time = time; p.fx = p.x; p.fy = Math.min(p.y, geo.h + 20); p.fs = p.lie; p.fa = Math.round(p.a / TURN) + pick([-4, 4]); }
+function fly(p, delay, time) { p.st = "home"; p.wait = delay; p.time = time; p.fx = p.x; p.fy = Math.min(p.y, geo.h + 20); p.fs = p.lie; p.fa = Math.round(p.a / TURN) + pick([-4, 4]); if (p.y > geo.ledge) p.time *= 1 + (p.fy - geo.ledge) / 700; p.u = -delay / p.time; }
 function ride(dt) {
   const land = [];
   for (const p of pieces) {
     if (p.st !== "home") continue; p.u += dt / p.time;
     if (p.u < 0) continue;
     if (p.u >= 1) { land.push(p); continue; }
-    const e = p.u * p.u, f = Math.floor(p.u * 5) / 5; p.x = p.fx + (p.o.x - p.fx) * p.u; p.y = p.fy + (p.o.y - p.fy) * e - Math.sin(p.u * Math.PI) * 26; p.s = p.fs + (geo.cw * 1.3 - p.fs) * f; p.a = p.fa * (1 - f) * TURN;
+    const e = p.rise ? 1 - (1 - p.u) ** 2 : p.u * p.u, f = Math.floor(p.u * 5) / 5; p.x = p.fx + (p.o.x - p.fx) * p.u; p.y = p.fy + (p.o.y - p.fy) * e - Math.sin(p.u * Math.PI) * 26; p.s = p.fs + (geo.cw * 1.3 - p.fs) * f; p.a = p.fa * (1 - f) * TURN;
   }
   if (land.length) { const back = land.flatMap(p => p.also ? [p.o, ...p.also] : [p.o]); back.forEach(o => take(o, false)); patch(back); const s = new Set(land); pieces = pieces.filter(p => !s.has(p)); }
 }
 /* at once, without moving anything */
 function mend() {
-  cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); clearTimeout(tap?.t); hangs.forEach(h => clearInterval(h.t)); pieces = []; hangs = []; lift = null; grab = null; M.busy = whole = false; told = true; pile.fill(0); M.gone.fill(0); if (over) leave(); btn.hidden = true; M.draw(); ov.classList.remove("on"); invite();
+  cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); clearTimeout(tap?.t); hangs.forEach(h => clearInterval(h.t)); pieces = []; hangs = []; lift = null; grab = null; M.busy = whole = false; told = true; pile.fill(0); M.gone.fill(0); if (over) leave(); M.draw(); ov.classList.remove("on"); invite();
 }
 
 /* ---------- drawing ---------- */
@@ -233,9 +231,9 @@ function frame(t) {
   for (let n = Math.max(1, Math.ceil(dt / .017)), k = 0; k < n; k++) move(dt / n);
   if (whole) ride(dt); if (lift?.back) snap(dt);
   const busy = lift || pieces.some(p => p.st === "fly" || p.st === "home" || p.st === "held");
-  if (!busy && whole && !pieces.length) { M.busy = whole = false; ov.classList.remove("on"); pile.fill(0); btn.hidden = true; told = true; M.hold = false; if (!hangs.some(h => h.first)) invite(); return; }
+  if (!busy && whole && !pieces.length) { M.busy = whole = false; ov.classList.remove("on"); pile.fill(0); told = true; M.hold = false; if (!hangs.some(h => h.first)) invite(); return; }
   draw();
-  if (busy) raf = requestAnimationFrame(frame); else if (!pieces.length) { ov.classList.remove("on"); if (!hangs.some(h => !h.first)) btn.hidden = true; } else tell();
+  if (busy) raf = requestAnimationFrame(frame); else if (!pieces.length) { ov.classList.remove("on"); } else tell();
 }
 
 /* ---------- the visitor's hand ---------- */
@@ -328,7 +326,7 @@ function up(e) {
   up.last = null; muteClick = true; setTimeout(() => { muteClick = false; }); M.hold = false; const stale = e.timeStamp - G.t > 90, vx = stale ? 0 : G.vx, vy = stale ? 0 : G.vy, speed = Math.hypot(vx, vy);
   if (G.p?.st === "held") {
     const p = G.p, home = Math.hypot(p.x - p.o.x, p.y - p.o.y) < Math.max(26, geo.cw * 1.6);
-    if (home && speed < .5) { take(p.o, false); pieces.splice(pieces.indexOf(p), 1); patch([p.o]); if (!pieces.length && !hangs.some(h => !h.first)) { btn.hidden = true; clearTimeout(timer); allBack(); } go(); return; }   /* fitted back by hand */
+    if (home && speed < .5) { take(p.o, false); pieces.splice(pieces.indexOf(p), 1); patch([p.o]); if (!pieces.length && !hangs.some(h => !h.first)) { clearTimeout(timer); allBack(); } go(); return; }   /* fitted back by hand */
     p.st = "fly"; p.hits = 0; p.slides = 0; p.gone = false; p.fly = p.s; p.vx = clamp(vx * 900, -1700, 1700); p.vy = clamp(vy * 900, -1500, 900); p.thrown = speed > .7; broken(); if (p.thrown) dart(p);
   } else if (lift) { if (speed > 1.5 && !G.swipe) fallApart(vx, vy); else { lift.back = true; go(); } }
 }
@@ -371,23 +369,27 @@ function assemble() {
   if (M.cv.parentNode.classList.contains("drawn") || how === "back_forward" || how !== "reload" && inside || quiet() || document.hidden || scrollY > 20 || location.hash.length > 1) return false;
   /* on a very wide screen one picture brings its neighbours along, so there are never more than about 800 in the air */
   const each = Math.ceil(ink.length / 800);
-  ink.forEach((o, n) => { take(o, true); if (n % each) return; const p = piece(o, 0, 0, 0, false); p.lie = geo.cw * rnd(1.6, 3.4); p.x = clamp(o.x + rnd(-150, 150), 10, geo.w - 10); p.y = geo.ledge - rnd(4, 30); p.s = p.lie; p.also = ink.slice(n + 1, n + each); p.a = 0; fly(p, (o.x - geo.nx) / geo.nw * .62 + (geo.ny + geo.nh - o.y) / geo.nh * .14 + rnd(0, .05), rnd(.24, .3)); });
+  ink.forEach((o, n) => { take(o, true); if (n % each) return; const p = piece(o, 0, 0, 0, false); p.also = ink.slice(n + 1, n + each); p.a = 0;
+    /* thrown up from under the screen, fanned out over its whole width */
+    const across = (o.x - geo.nx) / geo.nw; p.lie = p.s = geo.cw * rnd(1.8, 4); p.x = clamp((o.x + across * geo.w) / 2 + rnd(-150, 150), 10, geo.w - 10); p.y = geo.h + p.lie + rnd(0, 120);
+    fly(p, across * .6 + (geo.ny + geo.nh - o.y) / geo.nh * .14 + rnd(0, .12), 1); p.rise = true; p.fy = p.y; p.time = rnd(.5, .68); p.u = -p.wait / p.time;
+  });
   M.draw(); M.busy = whole = true; go(); return true;
 }
 
 /* ---------- on and off ---------- */
 function setup() {
-  cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); hangs?.forEach(h => clearInterval(h.t)); pieces = []; hangs = []; lift = grab = over = null; M.busy = whole = false; told = true; M.hold = false; M.gone.fill(0); btn.hidden = true; ov.classList.remove("on"); root.remove("name-tile", "name-loose", "name-drag"); clearTimeout(tap?.t); tap = 0; allBack(); measure(); survey();
+  cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); hangs?.forEach(h => clearInterval(h.t)); pieces = []; hangs = []; lift = grab = over = null; M.busy = whole = false; told = true; M.hold = false; M.gone.fill(0); ov.classList.remove("on"); root.remove("name-tile", "name-loose", "name-drag"); clearTimeout(tap?.t); tap = 0; allBack(); measure(); survey();
 }
 function begin() {
   if (!live || M) return; M = window.Mosaic; if (!M) return;
   hero = document.querySelector(".hero"); ov = Object.assign(document.createElement("canvas"), { className: "name-fall" }); ov.setAttribute("aria-hidden", "true"); c = ov.getContext("2d");
-  btn = Object.assign(document.createElement("button"), { className: "name-back", type: "button", textContent: WORDS.back, hidden: true }); hero.append(ov, btn); root.add("name-live");
+  hero.append(ov); root.add("name-live");
   setup(); M.after = paintHangs; M.laid = () => { setup(); invite(); };
   if (!assemble()) { M.draw(); invite(); } M.reveal(); wobble();
   const on = (t, n, f, o) => { t.addEventListener(n, f, o); offs.push(() => t.removeEventListener(n, f, o)); };
   on(window, "pointermove", drag, { capture: true, passive: true }); on(window, "pointerdown", down, true); on(window, "pointerup", up, true); on(window, "pointercancel", e => { if (grab && e.pointerId === grab.id) { const G = grab; G.t = -1e9; up(e); up.last = null; } }, true); on(window, "click", click, true);
-  on(window, "mousedown", e => { if (grab) e.preventDefault(); }, true); on(M.cv, "dragstart", e => e.preventDefault()); on(btn, "click", () => repair());
+  on(window, "mousedown", e => { if (grab) e.preventDefault(); }, true); on(M.cv, "dragstart", e => e.preventDefault());
   on(window, "pageshow", e => { if (e.persisted) mend(); });
   const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) { if (pieces.length || lift) go(); } else { cancelAnimationFrame(raf); raf = 0; if (whole) mend(); } }); io.observe(hero); offs.push(() => io.disconnect());
   let hh = hero.offsetHeight; const ro = new ResizeObserver(() => { if (hero.offsetHeight === hh && hero.clientWidth === geo.w) return; hh = hero.offsetHeight; const o = geo; measure();
@@ -403,6 +405,6 @@ Play.add({ id: "name", title: WORDS.title, blurb: WORDS.blurb, kind: "place", on
     addEventListener("mosaic", begin); offs.push(() => removeEventListener("mosaic", begin));
   },
   stop() {
-    live = false; offs.forEach(f => f()); offs = []; clearTimeout(wob); if (!M) return; setup(); clearTimeout(tap?.t); tap = 0; M.after = M.laid = null; M.draw(); ov.remove(); btn.remove(); root.remove("name-live"); M = null; geo = null;
+    live = false; offs.forEach(f => f()); offs = []; clearTimeout(wob); if (!M) return; setup(); clearTimeout(tap?.t); tap = 0; M.after = M.laid = null; M.draw(); ov.remove(); root.remove("name-live"); M = null; geo = null;
   } });
 })();
