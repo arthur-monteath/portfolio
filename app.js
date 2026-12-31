@@ -46,7 +46,7 @@ if (reel) {
 }
 
 /* roles: one choice lights the name, the bands and the grid */
-const RN = { music: "with music or sound by Arthur", art: "with art by Arthur", code: "programmed by Arthur", eng: "with engineering by Arthur" };
+const RN = { music: "with music or sound by me", art: "with art by me", code: "I programmed", eng: "with engineering by me" };
 let role = null, paint = () => {};
 $$(".roles button").forEach(b => b.addEventListener("click", () => {
   role = role === b.dataset.role ? null : b.dataset.role;

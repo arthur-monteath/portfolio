@@ -38,7 +38,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .name canvas { width: 100%; height: auto; aspect-ratio: var(--ar); touch-action: manipulation; }
 .name canvas.can { cursor: pointer; }
 .who { font-size: var(--t-l); line-height: 1.22; font-weight: 750; font-stretch: 112%; letter-spacing: -.012em; }
-.line { margin-top: 10px; color: var(--soft); max-width: 34ch; line-height: 1.45; }
+.line { text-wrap: balance; margin-top: 10px; color: var(--soft); max-width: 34ch; line-height: 1.45; }
 .peek { position: fixed; z-index: 10; left: 0; top: 0; width: 260px; pointer-events: none; background: var(--ink); color: #fff; opacity: 0; transition: opacity .12s; }
 .peek.on { opacity: 1; }
 .peek img { width: 260px; aspect-ratio: 16/9; object-fit: cover; }
