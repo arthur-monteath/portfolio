@@ -5,12 +5,12 @@
 (() => {
 const WORDS = {
   title: "The name that breaks",
-  blurb: "Grab a letter and shake it, double-click it, or start with the tile that hangs loose. It repairs itself.",
+  blurb: "Grab a letter and shake it, double-click it, or start with the tile that hangs loose. The little Arthur sweeps it up.",
 };
-const PULL = 2500, WAIT = 12000, SHOW = 3500, TURN = Math.PI / 8;   /* gravity px/s², time until it repairs itself, how long the pile stays at least, one hard step of spin */
+const PULL = 2500, WAIT = 12000, SHOW = 3500, TURN = Math.PI / 8;   /* gravity px/s², time until it repairs itself (only if the site is built without the little Arthur), how long the pile stays at least, one hard step of spin */
 /* where each letter sits in name.webp: first and last x, and the line */
-const LETTERS = [[0, 331, 0], [331, 481, 0], [481, 645, 0], [645, 901, 0], [901, 1160, 0], [1160, 1800, 0], [0, 256, 1], [256, 411, 1], [411, 508, 1], [508, 764, 1], [764, 1023, 1], [1023, 1285, 1], [1285, 1546, 1], [1546, 1800, 1]], SPLIT = 283;
-const LOOSE = [1296, 118];                                      /* the tile that is already hanging: end of the last r in Arthur */
+const LETTERS = [[0, 266, 0], [266, 522, 0], [522, 730, 0], [730, 998, 0], [998, 1240, 0], [1240, 1800, 0], [0, 227, 1], [227, 475, 1], [475, 585, 1], [585, 850, 1], [850, 1081, 1], [1081, 1339, 1], [1339, 1590, 1], [1590, 1800, 1]], SPLIT = 270;
+const LOOSE = [1451, 113];                                      /* the tile that is already hanging: end of the last r in Arthur */
 
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = a => a[Math.random() * a.length | 0];
 let M, hero, ov, c, offs = [], live = false, seen = true;
@@ -20,7 +20,7 @@ const quiet = () => Play.calm || Play.still;
 
 /* ---------- measuring ---------- */
 function measure() {
-  const h = hero.getBoundingClientRect(), n = M.cv.getBoundingClientRect(), t = hero.querySelector(".who").parentNode.getBoundingClientRect(), r = document.querySelector(".reel .screen").getBoundingClientRect();
+  const h = hero.getBoundingClientRect(), n = M.cv.getBoundingClientRect(), t = hero.querySelector(".line").closest(".hero > *").getBoundingClientRect(), r = document.querySelector(".reel .screen").getBoundingClientRect();
   const X = v => v - h.left, Y = v => v + scrollY, beside = t.left > n.right - 4, small = n.width < 600;
   geo = { w: Math.floor(h.width), top: Y(h.top), nx: X(n.left), ny: Y(n.top), nw: n.width, nh: n.height, ledge: Math.round(Y(r.top)), l: X(r.left), r: X(r.right), small,
     wall: beside ? X(t.left) - 10 : 0, wallTop: Y(t.top), cw: M.cell / M.d, ch: M.cell / M.d * 9 / 16, d: M.d };
@@ -39,8 +39,8 @@ function survey() {
   for (let y = 0, q = 3; y < h; y++) for (let x = 0, row = Math.min(rows - 1, (y + .5) / ch | 0) * cols; x < w; x++, q += 4) if (px[q]) { const i = row + Math.min(cols - 1, (x + .5) / cell | 0); sum[i] += px[q]; mx[i] += px[q] * x; my[i] += px[q] * y; }
   cells = new Array(n); ink = [];
   for (let i = 0; i < n; i++) if (sum[i]) {
-    const cx = i % cols, cy = i / cols | 0, u = mx[i] / sum[i] / w * 1800, v = my[i] / sum[i] / h * 573, line = v < SPLIT ? 0 : 1;
-    cells[i] = { i, k: M.map[i], v: (cx * 3 + cy * 5) % 4, ink: sum[i] / (255 * cell * ch), x: geo.nx + (cx + .5) * geo.cw, y: geo.ny + (cy + .5) * geo.ch, L: Math.max(0, LETTERS.findIndex(l => l[2] === line && u >= l[0] && u < l[1])), kids: [] };
+    const cx = i % cols, cy = i / cols | 0, u = mx[i] / sum[i] / w * 1800, v = my[i] / sum[i] / h * 548, line = v < SPLIT ? 0 : 1;
+    cells[i] = { i, k: M.map[i], v: M.pic[i], ink: sum[i] / (255 * cell * ch), x: geo.nx + (cx + .5) * geo.cw, y: geo.ny + (cy + .5) * geo.ch, L: Math.max(0, LETTERS.findIndex(l => l[2] === line && u >= l[0] && u < l[1])), kids: [] };
   }
   cells.forEach(o => {
     if (o.ink >= .34) return void ink.push(o);
@@ -62,7 +62,7 @@ function hang(o, side, step, first) {
   hangs.push(h); patch([o]);
 }
 const invite = () => {
-  const x = geo.nx + LOOSE[0] / 1800 * geo.nw, y = geo.ny + LOOSE[1] / 573 * geo.nh; let best = null, bd = 1e9;
+  const x = geo.nx + LOOSE[0] / 1800 * geo.nw, y = geo.ny + LOOSE[1] / 548 * geo.nh; let best = null, bd = 1e9;
   ink.forEach(o => { const d = Math.hypot(o.x - x, (o.y - y) * 1.6); if (there(o) && o.ink > .42 && d < bd) { bd = d; best = o; } });
   if (best) hang(best, 1, 3, true);
 };
@@ -72,7 +72,7 @@ function paintHangs(g) {
   if (lift) { const b = lift.box; g.clearRect(b.x, b.y, b.w, b.h); g.drawImage(M.base, b.x, b.y, b.w, b.h, b.x, b.y, b.w, b.h); }
   hangs.forEach(h => {
     g.save(); g.translate((h.px - geo.nx) * d, (h.py - geo.ny) * d); g.rotate(hangAngle(h)); g.globalAlpha = M.lum[h.o.k] < .5 ? .3 : 1;
-    const w = h.w * d, t = w * 9 / 16, x = h.side > 0 ? 0 : -w, e = d; g.fillStyle = "#f3f5fa"; g.fillRect(x - e, -e, w + 2 * e, t + 2 * e); g.drawImage(M.tiles, h.o.k * 64, h.o.v * 36, 64, 36, x, 0, w, t); g.restore();
+    const w = h.w * d, t = w * 9 / 16, x = h.side > 0 ? 0 : -w, e = d; g.fillStyle = "#f3f5fa"; g.fillRect(x - e, -e, w + 2 * e, t + 2 * e); M.stamp(g, h.o.v, x, 0, w, t); g.restore();
   });
 }
 const hangAt = (x, y, slack) => hangs.find(h => { const a = hangAngle(h), dx = x - h.px, dy = y - h.py, u = (dx * Math.cos(a) + dy * Math.sin(a)) * h.side, v = -dx * Math.sin(a) + dy * Math.cos(a); return u > -slack && u < h.w + slack && v > -slack && v < h.w * 9 / 16 + slack; });
@@ -86,7 +86,7 @@ const wobble = () => { clearTimeout(wob); wob = setTimeout(() => { const h = han
 /* ---------- breaking ---------- */
 function piece(o, vx, vy, delay, big) {
   const base = geo.cw, up = geo.small ? 1.25 : 1;
-  const p = { o, k: o.k, v: o.v, x: o.x, y: o.y, vx, vy, s: base, fly: big ? clamp(base * 6, 92, 168) : base * rnd(1.9, 3.1) * up, lie: big ? (geo.small ? 46 : clamp(base * 3.7, 54, 112)) : base * rnd(1.55, 2.2) * up, a: 0, turn: pick([-1, 1]) * (big ? 1 : pick([1, 1, 2])), beat: big ? .13 : rnd(.05, .085), tick: 0, delay, st: "fly", hits: 0, slides: 0, big, age: 0 };
+  const p = { o, k: o.k, v: o.v, x: o.x, y: o.y, vx, vy, s: base, fly: big ? clamp(base * 4.6, 92, 168) : base * rnd(1.6, 2.5) * up, lie: big ? (geo.small ? 46 : clamp(base * 2.8, 54, 112)) : base * rnd(1.25, 1.75) * up, a: 0, turn: pick([-1, 1]) * (big ? 1 : pick([1, 1, 2])), beat: big ? .13 : rnd(.05, .085), tick: 0, delay, st: "fly", hits: 0, slides: 0, big, age: 0 };
   pieces.push(p); return p;
 }
 function loosen(list, how) {
@@ -115,7 +115,7 @@ function struck({ x, y, vx = 0, vy = 0 }) {
   if (!live || !geo || grab?.on) return;
   const p = page(x, y), s = Math.hypot(vx, vy), k = s < 20 ? 1000 : 1, power = clamp(s * k / 1500, .5, 1.35); vx = clamp(vx * k, -1600, 1600); vy = clamp(vy * k, -1600, 1600);
   let best = null, bd = 120; ink.forEach(o => { const d = Math.hypot(o.x - p.x, o.y - p.y); if (there(o) && d < bd) { bd = d; best = o; } });
-  if (best) burst(best.x, best.y, geo.cw * (1.9 + power * 1.5), vx, vy, power);
+  if (best) burst(best.x, best.y, geo.cw * (1.45 + power * 1.15), vx, vy, power);
   kick(p.x, p.y, 110, vx, vy);
 }
 function kick(x, y, r, vx, vy) {
@@ -123,16 +123,22 @@ function kick(x, y, r, vx, vy) {
   hit.forEach(p => { p.st = "fly"; p.hits = 1; p.slides = 0; p.vx = clamp(vx * .4, -500, 500) + (p.x - x) * 2 + rnd(-90, 90); p.vy = -rnd(160, 460); });
   rebuild(); broken();
 }
-function broken() { told = false; whole = false; arm(); if (quiet() && Play.calm) return settleNow(); go(); }
-/* the little Arthur sweeps and the name repairs itself (see "fixed" at the end); this timer is for when he can't, and it never acts under the visitor's hand */
-const arm = (ms = Play.ideas.some(i => i.id === "buddy" && i.live) ? WAIT + 9000 : WAIT, swept) => { clearTimeout(timer); timer = setTimeout(() => { if (!pieces.length && !hangs.some(h => !h.first)) return; if (over || grab || lift) return arm(2500, swept); repair(swept); }, ms); };
+function broken() {
+  const again = whole; told = false; whole = false; clearTimeout(timer);
+  /* it broke again while everything was on its way back: those in the air fall once more (the ones he has just swept fly on) */
+  const back = again ? pieces.filter(p => p.st === "home") : []; back.forEach(p => { p.st = "fly"; p.hits = 1; p.slides = p.delay = p.vx = p.vy = 0; p.gone = p.y > geo.ledge; p.lie = Math.max(p.lie, p.s); }); if (back.length) rebuild();
+  arm(); if (quiet() && Play.calm) return settleNow(); go();
+}
+/* the name is only whole again once the little Arthur has swept (see "fixed" at the end), however long he is kept from it; and never under the visitor's hand */
+const arm = (ms = WAIT, swept) => { if (!swept && Play.ideas.some(i => i.id === "buddy" && i.live)) return; clearTimeout(timer); timer = setTimeout(() => { if (!pieces.length && !hangs.some(h => !h.first)) return; if (over && !swept || grab || lift) return arm(swept ? 400 : 2500, swept); repair(swept); }, ms); };
 /* whoever heard that it broke also hears that it is whole again, however that came about */
 const allBack = () => { if (!said) return; said = false; fixing = true; Play.emit("fixed"); fixing = false; };
 /* reduced motion: straight to where everything comes to lie */
 function settleNow() { for (let n = 0; n < 900 && pieces.some(p => p.st === "fly"); n++) move(1 / 60); tell(); draw(); }
 function tell() {
-  if (told) return; told = true; toldAt = performance.now(); const lie = pieces.filter(p => p.st === "rest"), h = hero.getBoundingClientRect().left; if (!lie.length) return;
+  if (told) return; told = true; toldAt = performance.now(); const loose = pieces.filter(p => p.st !== "home"); let lie = loose.filter(p => p.st === "rest"); const h = hero.getBoundingClientRect().left; if (!lie.length) lie = [...loose.map(p => p.o), ...hangs.filter(k => !k.first).map(k => k.o)].map(o => ({ x: o.x, lie: geo.cw })); if (!lie.length) return;      // all of it went over the edge: he sweeps under the holes
   said = true; Play.emit("broke", { left: Math.min(...lie.map(p => p.x - p.lie / 2)) + h, right: Math.max(...lie.map(p => p.x + p.lie / 2)) + h, bottom: geo.ledge - scrollY });
+  arm();      // in case he has been sent away meanwhile
 }
 
 /* ---------- falling and piling up ---------- */
@@ -185,9 +191,25 @@ function repair(byHim) {
   if (byHim) said = false; else { said = true; allBack(); }
   if (quiet() || !seen || document.hidden) return mend();
   /* crooked tiles straighten up first, then letter after letter, each built from the bottom like bricks */
-  hangs.filter(h => !h.first).forEach(h => { unhang(h); take(h.o, false); patch([h.o]); });
-  const q = pieces.slice().sort((a, b) => a.o.L - b.o.L || b.o.y - a.o.y || a.o.x - b.o.x), span = Math.min(1.4, .3 + q.length * .013);
+  hangs.filter(h => !h.first).forEach(straight);
+  const q = pieces.filter(p => p.st !== "home").sort((a, b) => a.o.L - b.o.L || b.o.y - a.o.y || a.o.x - b.o.x), span = Math.min(1.4, .3 + q.length * .013);
   q.forEach((p, n) => fly(p, n / q.length * span, rnd(.24, .3))); whole = true; go();
+}
+const straight = h => { unhang(h); take(h.o, false); patch([h.o]); };
+/* his broom has come as far as x: what lies there is flicked up and flies to its place, and what lay on top of it slides down */
+function brush(x) {
+  if (!live || !geo || whole) return; x -= hero.getBoundingClientRect().left;
+  const list = pieces.filter(p => p !== grab?.p && (p.st === "rest" ? p.x < x : p.st === "lost" && p.o.x < x));      // those that went over the edge come back up as he passes under their place
+  hangs.filter(h => !h.first && h !== grab?.h && h.px < x).forEach(straight); if (!list.length) return;
+  if (list.includes(over)) leave();
+  list.forEach(p => { fly(p, rnd(0, .09), rnd(.44, .6)); p.rise = true; p.flick = rnd(24, 60); if (!seen || quiet() || document.hidden) p.u = 1; });
+  rebuild(); if (seen) go(); else ride(0);
+}
+/* he is through: whatever he could not reach goes home now, letter after letter */
+function done() {
+  if (whole || fixing || !told) return;      // something new has just come loose: he will hear of it as soon as it lies still
+  if (pieces.some(p => p.st !== "home") || hangs.some(h => !h.first)) return arm(Math.max(0, toldAt + SHOW - performance.now()), true);
+  said = false; if (seen) { whole = true; go(); } else mend();
 }
 function fly(p, delay, time) { p.st = "home"; p.wait = delay; p.time = time; p.fx = p.x; p.fy = Math.min(p.y, geo.h + 20); p.fs = p.lie; p.fa = Math.round(p.a / TURN) + pick([-4, 4]); if (p.y > geo.ledge) p.time *= 1 + (p.fy - geo.ledge) / 700; p.u = -delay / p.time; }
 function ride(dt) {
@@ -196,9 +218,28 @@ function ride(dt) {
     if (p.st !== "home") continue; p.u += dt / p.time;
     if (p.u < 0) continue;
     if (p.u >= 1) { land.push(p); continue; }
-    const e = p.rise ? 1 - (1 - p.u) ** 2 : p.u * p.u, f = Math.floor(p.u * 5) / 5; p.x = p.fx + (p.o.x - p.fx) * p.u; p.y = p.fy + (p.o.y - p.fy) * e - Math.sin(p.u * Math.PI) * 26; p.s = p.fs + (geo.cw * 1.3 - p.fs) * f; p.a = p.fa * (1 - f) * TURN;
+    const e = p.rise ? 1 - (1 - p.u) ** 2 : p.u * p.u, f = Math.floor(p.u * 5) / 5; p.x = p.fx + (p.o.x - p.fx) * p.u + (p.flick || 0) * Math.sin(p.u * Math.PI) * (1 - p.u); p.y = p.fy + (p.o.y - p.fy) * e - Math.sin(p.u * Math.PI) * 26; p.s = p.fs + (geo.cw * 1.3 - p.fs) * f; p.a = p.fa * (1 - f) * TURN;
   }
   if (land.length) { const back = land.flatMap(p => p.also ? [p.o, ...p.also] : [p.o]); back.forEach(o => take(o, false)); patch(back); const s = new Set(land); pieces = pieces.filter(p => !s.has(p)); }
+}
+/* the spell (buddy.js, spell.js): what has come loose trembles, rises and circles around him; then all of it goes home at once, or it is broken and falls */
+let orb = null;
+const SPELL = {
+  lift(o) { if (!live || !geo || whole || !seen || !pieces.length && !hangs.some(h => !h.first)) return; orb = o; warm(); clearTimeout(timer); const low = scrollY + innerHeight; if (low > geo.h) { geo.h = low; ov.style.height = low + "px"; ov.height = low * geo.d; } go(); },
+  spots() { const h = hero.getBoundingClientRect().left; return pieces.filter(p => p.st === "float").map(p => [p.x + h, p.y - scrollY]); },
+  release(ok) {
+    if (!orb) return; orb = null; if (!ok) { pieces.forEach(p => { if (p.st === "float") { p.st = "fly"; p.hits = 1; p.slides = p.delay = 0; p.vx = rnd(-110, 110); p.vy = rnd(-90, 20); p.gone = p.y > geo.ledge; } }); if (pieces.length) broken(); return; }
+    if (over) leave(); hangs.filter(h => !h.first).forEach(straight); pieces.forEach(p => { if (p.st !== "held" && p.st !== "home") { fly(p, rnd(0, .2), rnd(.38, .56)); p.flick = rnd(-40, 40); } });
+    said = false; told = true; whole = !lift && !pieces.some(p => p.st === "held"); if (!seen || document.hidden) return whole ? mend() : 0; if (!pieces.length) draw(); go();
+  } };
+function hoverUp(dt) {
+  const left = hero.getBoundingClientRect().left; let fresh = false;
+  for (const p of pieces) {
+    if (p.st === "rest" || p.st === "lost" || p.st === "fly" && p.hits > 0) { fresh = true; if (p.st === "lost") p.y = geo.h + 20; p.st = "float"; p.f = { x: p.x, y: p.y, a: p.a, u: -rnd(0, .45), ph: rnd(0, 6.283), r: rnd(.55, 1.06), h: rnd(-1, .95), w: rnd(.75, 1.2), turn: pick([-1, 1]) * rnd(.6, 2), j: 0, jx: 0, jy: 0 }; }
+    if (p.st !== "float") continue; const f = p.f; f.j -= dt; if (f.j < 0) { f.j = rnd(.06, .1); f.jx = rnd(-1, 1) * orb.shake; f.jy = -rnd(0, 1.6) * orb.shake; }
+    if (orb.up) f.u = Math.min(1, f.u + dt / 1.6); const u = Math.max(0, f.u), e = u * u * (3 - 2 * u), q = orb.at(f); p.x = f.x + (q.x - left - f.x) * e + f.jx * (1 - e); p.y = f.y + (q.y + scrollY - f.y) * e + f.jy * (1 - e); f.a += f.turn * e * dt; p.a = Math.round(f.a / .098) * .098;
+  }
+  if (fresh) { if (over) leave(); rebuild(); }
 }
 /* at once, without moving anything */
 function mend() {
@@ -211,13 +252,13 @@ function stamp(p, ring) {
   const w = p.s, h = w * 9 / 16, e = ring ? 3 : p.s > geo.cw * 1.4 ? 1 : 0, img = p.big && stills?.[p.k];
   c.setTransform(geo.d, 0, 0, geo.d, 0, 0); c.translate(p.x, p.y); c.rotate(p.a);
   if (e) { c.fillStyle = ring ? "#13152b" : "#f3f5fa"; c.fillRect(-w / 2 - e, -h / 2 - e, w + 2 * e, h + 2 * e); }
-  img ? c.drawImage(img, -w / 2, -h / 2, w, h) : c.drawImage(M.tiles, p.k * 64, p.v * 36, 64, 36, -w / 2, -h / 2, w, h);
+  img ? c.drawImage(img, -w / 2, -h / 2, w, h) : M.stamp(c, p.v, -w / 2, -h / 2, w, h);
 }
 function draw() {
   ov.classList.add("on"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, ov.width, ov.height); c.imageSmoothingQuality = "high";
-  const role = Play.role, dim = p => { c.globalAlpha = role && !M.W[p.k].roles.includes(role) ? .22 : 1; };
-  for (const p of pieces) if (p.st === "rest" && !p.big) { dim(p); stamp(p); }
-  for (const p of pieces) if (p.st === "rest" && p.big) { dim(p); stamp(p); }
+  for (const p of pieces) if (p.st === "rest" && !p.big) stamp(p);
+  for (const p of pieces) if (p.st === "rest" && p.big) stamp(p);
+  for (const big of [false, true]) for (const p of pieces) if (p.st === "float" && !!p.big === big) stamp(p);
   c.globalAlpha = 1;
   if (over && over.st === "rest") stamp(over, true);
   if (lift) { c.setTransform(geo.d, 0, 0, geo.d, 0, 0); c.translate(lift.gx + lift.ox, lift.gy + lift.oy); c.rotate(lift.tilt * .09); c.drawImage(lift.img, lift.x - lift.gx, lift.y - lift.gy, lift.box.w / geo.d, lift.box.h / geo.d); }
@@ -229,11 +270,12 @@ const go = () => { if (!raf && seen) { last = performance.now(); raf = requestAn
 function frame(t) {
   raf = 0; let dt = Math.min((t - last) / 1000, .05); last = t; if (dt < 0) dt = 0;
   for (let n = Math.max(1, Math.ceil(dt / .017)), k = 0; k < n; k++) move(dt / n);
-  if (whole) ride(dt); if (lift?.back) snap(dt);
-  const busy = lift || pieces.some(p => p.st === "fly" || p.st === "home" || p.st === "held");
+  if (orb) hoverUp(dt); ride(dt); if (lift?.back) snap(dt);
+  const loose = lift || orb || pieces.some(p => p.st === "fly" || p.st === "held"), busy = loose || pieces.some(p => p.st === "home");
   if (!busy && whole && !pieces.length) { M.busy = whole = false; ov.classList.remove("on"); pile.fill(0); told = true; M.hold = false; if (!hangs.some(h => h.first)) invite(); return; }
   draw();
-  if (busy) raf = requestAnimationFrame(frame); else if (!pieces.length) { ov.classList.remove("on"); } else tell();
+  if (!pieces.length) { if (!lift) ov.classList.remove("on"); } else if (!loose) tell();
+  if (busy && !raf) raf = requestAnimationFrame(frame);
 }
 
 /* ---------- the visitor's hand ---------- */
@@ -349,7 +391,7 @@ function click(e) {
   if (e.target !== M.cv) return;
   /* one click opens the project as always, a quarter of a second later, so that two can break it */
   const k = G.touch ? -1 : M.at(e), x = G.x, y = G.y; stop();
-  if (tap && Math.hypot(x - tap.x, y - tap.y) < 30) { clearTimeout(tap.t); tap = 0; burst(x, y, geo.cw * (geo.small ? 3 : 3.3), 0, 0, 1); return; }
+  if (tap && Math.hypot(x - tap.x, y - tap.y) < 30) { clearTimeout(tap.t); tap = 0; burst(x, y, geo.cw * (geo.small ? 2.4 : 2.45), 0, 0, 1); return; }
   if (tap) clearTimeout(tap.t);
   if (k >= 0 && !click.pre?.has(k)) { (click.pre ??= new Set()).add(k); const to = M.W[k].href; if (to[0] !== "#") document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: to })); }
   tap = { x, y, t: setTimeout(() => { tap = 0; if (k >= 0 && live) location.href = M.W[k].href; }, G.touch ? 320 : 250) };
@@ -378,25 +420,30 @@ function assemble() {
 }
 
 /* ---------- on and off ---------- */
-function setup() {
-  cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); hangs?.forEach(h => clearInterval(h.t)); pieces = []; hangs = []; lift = grab = over = null; M.busy = whole = false; told = true; M.hold = false; M.gone.fill(0); ov.classList.remove("on"); root.remove("name-tile", "name-loose", "name-drag"); clearTimeout(tap?.t); tap = 0; allBack(); measure(); survey();
+/* the window changed its size while the name was broken: the same places stay empty, and the tiles lie under them */
+function lost() { if (!geo || whole || !pieces) return null; const o = [...pieces, ...hangs.filter(h => !h.first)].map(p => p.o); return o.length ? { w: geo.cw / geo.nw, at: o.map(o => [(o.x - geo.nx) / geo.nw, (o.y - geo.ny) / geo.nw]) } : null; }
+function relay(was) { if (!was) return; const r = Math.max(was.w, geo.cw / geo.nw) * .55, list = ink.filter(o => { const u = (o.x - geo.nx) / geo.nw, v = (o.y - geo.ny) / geo.nw; return was.at.some(q => Math.abs(q[0] - u) < r && Math.abs(q[1] - v) < r * .5625); }); let big = 0; loosen(list, () => [rnd(-60, 60), 0, 0, Math.random() < .12 && big++ < 5]); if (list.length) settleNow(); }
+function setup(keep) {
+  cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); hangs?.forEach(h => clearInterval(h.t)); pieces = []; hangs = []; lift = grab = over = null; M.busy = whole = false; told = true; M.hold = false; M.gone.fill(0); ov.classList.remove("on"); root.remove("name-tile", "name-loose", "name-drag"); clearTimeout(tap?.t); tap = 0; if (!keep) allBack(); measure(); survey();
 }
 function begin() {
   if (!live || M) return; M = window.Mosaic; if (!M) return;
   hero = document.querySelector(".hero"); ov = Object.assign(document.createElement("canvas"), { className: "name-fall" }); ov.setAttribute("aria-hidden", "true"); c = ov.getContext("2d");
   hero.append(ov); root.add("name-live");
-  setup(); M.after = paintHangs; M.laid = () => { setup(); invite(); };
+  setup(); M.spell = SPELL; M.after = paintHangs; M.laid = () => { const was = lost(); setup(was); invite(); relay(was); };
   if (!assemble()) { M.draw(); invite(); } M.reveal(); wobble();
   const on = (t, n, f, o) => { t.addEventListener(n, f, o); offs.push(() => t.removeEventListener(n, f, o)); };
   on(window, "pointermove", drag, { capture: true, passive: true }); on(window, "pointerdown", down, true); on(window, "pointerup", up, true); on(window, "pointercancel", e => { if (grab && e.pointerId === grab.id) { const G = grab; G.t = -1e9; up(e); up.last = null; } }, true); on(window, "click", click, true);
   on(window, "mousedown", e => { if (grab) e.preventDefault(); }, true); on(M.cv, "dragstart", e => e.preventDefault());
   on(window, "pageshow", e => { if (e.persisted) mend(); });
   const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) { if (pieces.length || lift) go(); } else { cancelAnimationFrame(raf); raf = 0; if (whole) mend(); } }); io.observe(hero); offs.push(() => io.disconnect());
-  let hh = hero.offsetHeight; const ro = new ResizeObserver(() => { if (hero.offsetHeight === hh && hero.clientWidth === geo.w) return; hh = hero.offsetHeight; const o = geo; measure();
-    /* the name stayed where it was and only the text next to it grew: the pile moves along with the reel */
-    if (o.w === geo.w && Math.abs(o.nx - geo.nx) + Math.abs(o.ny - geo.ny) + Math.abs(o.nw - geo.nw) + Math.abs(o.nh - geo.nh) < 1) { pieces.forEach(p => { if (p.st === "rest") p.y += geo.ledge - o.ledge; }); rebuild(); if (pieces.length || lift) go(); return; }
-    setup(); M.draw(); invite(); }); ro.observe(hero); offs.push(() => ro.disconnect());
-  offs.push(Play.on("hit", struck), Play.on("fixed", () => { if (!whole && pieces.length && !fixing) arm(Math.max(0, toldAt + SHOW - performance.now()), true); }), Play.on("role", () => { if (pieces.length && !raf) draw(); }));
+  let hh = hero.offsetHeight; const ro = new ResizeObserver(() => { if (hero.offsetHeight === hh && hero.clientWidth === geo.w) return; hh = hero.offsetHeight; const o = geo; if (Math.abs(M.cv.width / M.d - M.cv.clientWidth) > 1) return void (hh = 0);      /* the tiles are laid anew in a moment, and then it all comes again through M.laid */
+    measure();
+    /* the name kept its size and only the text next to it grew: every place in it moves along, and the pile moves with the reel */
+    if (o.w === geo.w && Math.abs(o.nw - geo.nw) + Math.abs(o.nh - geo.nh) < 1) { const dx = geo.nx - o.nx, dy = geo.ny - o.ny; cells.forEach(k => { k.x += dx; k.y += dy; }); hangs.forEach(h => { h.px += dx; h.py += dy; }); if (lift) { lift.x += dx; lift.y += dy; }
+      pieces.forEach(p => { if (p.st === "rest") p.y += geo.ledge - o.ledge; }); rebuild(); if (pieces.length || lift) go(); return; }
+    geo = o; const was = lost(); setup(was); M.draw(); invite(); relay(was); }); ro.observe(hero); offs.push(() => ro.disconnect());
+  offs.push(Play.on("hit", struck), Play.on("sweep", brush), Play.on("fixed", done));
 }
 Play.add({ id: "name", title: WORDS.title, blurb: WORDS.blurb, kind: "place", on: true,
   start() {
@@ -405,6 +452,6 @@ Play.add({ id: "name", title: WORDS.title, blurb: WORDS.blurb, kind: "place", on
     addEventListener("mosaic", begin); offs.push(() => removeEventListener("mosaic", begin));
   },
   stop() {
-    live = false; offs.forEach(f => f()); offs = []; clearTimeout(wob); if (!M) return; setup(); clearTimeout(tap?.t); tap = 0; M.after = M.laid = null; M.draw(); ov.remove(); root.remove("name-live"); M = null; geo = null;
+    live = false; orb = null; offs.forEach(f => f()); offs = []; clearTimeout(wob); if (!M) return; setup(); clearTimeout(tap?.t); tap = 0; M.after = M.laid = M.spell = null; M.draw(); ov.remove(); root.remove("name-live"); M = null; geo = null;
   } });
 })();

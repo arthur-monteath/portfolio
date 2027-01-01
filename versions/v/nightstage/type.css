@@ -1,0 +1,259 @@
+/* Night stage. Proza Libre for reading; from weight 550 up everything is Arthur's own hand ("Site" switches by itself); "Arthur Block" is his big all-caps, only ever large. */
+/* reading: Proza Libre (SIL OFL, licence in fonts/proza-libre-OFL.txt) */
+@font-face { font-family: "Site"; src: url("fonts/proza-libre-400.woff2") format("woff2"); font-weight: 100 449; font-style: normal; font-display: swap; size-adjust: 103%; }
+@font-face { font-family: "Site"; src: url("fonts/proza-libre-500.woff2") format("woff2"); font-weight: 450 549; font-style: normal; font-display: swap; size-adjust: 103%; }
+/* bold: his hand */
+@font-face { font-family: "Site"; src: url("fonts/arthur-hand.woff2") format("woff2"); font-weight: 550 900; font-style: normal; font-display: swap; size-adjust: 113%; }
+@font-face { font-family: "Site"; src: url("fonts/arthur-hand.woff2") format("woff2"); font-weight: 550 900; font-style: italic; font-display: swap; size-adjust: 113%; }
+@font-face { font-family: "Arthur Hand"; src: url("fonts/arthur-hand.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Arthur Block"; src: url("fonts/arthur-block.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+.todo { display: none !important; } .sec:has(.todo):not(:has(p, blockquote, figure, ul)) { display: none; }   /* unanswered notes, hidden in the trials */
+
+/* ---- colours: the hall, and one light per project ---- */
+:root {
+  --page: #430d1b;      /* theatre curtain */
+  --ink: #1b0710;       /* the dark under the page: footer, words on the lit floors */
+  --text: #ffecd8; --soft: #ecbfa9; --line: #7a2c39; --panel: #6d2130;
+  --warm: #ffb677;      /* his own light: the name, the reel, about */
+  /* one width for everything on stage (header, name, pictures, titles): the page minus its margins, but narrower on low, wide windows so that a picture and its floor fit in one view */
+  --fit: 1.76;      /* less = narrower stage, so that more of a 16:9 clip fits above its floor */
+  --bar: 16px;      /* room for a scroll bar, which 100vw does not subtract */
+  --w: round(down, min(100vw - var(--bar) - 2 * clamp(20px, 7vw, 150px), max(64vw, (100svh - 14rem) * var(--fit))), 1px);
+  --gut: calc((100vw - var(--bar) - var(--w)) / 2); --gap: clamp(20px, 2.6vw, 44px);
+  --lip: calc(var(--gut) * 2.2);      /* how far down a floor has opened to the full page */
+  --t-s: 1rem; --t-m: 1.125rem; --t-l: clamp(1.5rem, 1.15rem + 1.1vw, 2.15rem);
+  --block: "Arthur Block", "Site", sans-serif;
+}
+/* --em: width of the title in his block letters, in ems, so that every name fills its floor from edge to edge; --in: the space before the first letter */
+.babble { --ground: #f4d9a4; --on: #3b100b; --em: 7.39; --in: .035; }       /* the paper of its cards */
+.wibblets { --ground: #55d044; --on: #07250c; --em: 5.58; --in: -.017; }     /* its lawn */
+.soundplate { --ground: #ab93f7; --on: #1c0f45; --em: 7.36; --in: .001; }   /* its box */
+.turtle { --ground: #35c3ea; --on: #06203a; --em: 10.9; --in: -.035; }       /* its sky */
+article:has(> .babble) { --ground: #f4d9a4; --on: #3b100b; } article:has(> .wibblets) { --ground: #55d044; --on: #07250c; }
+article:has(> .soundplate) { --ground: #ab93f7; --on: #1c0f45; } article:has(> .turtle) { --ground: #35c3ea; --on: #06203a; }
+
+body { background: var(--page); color: var(--text); font-family: "Site", system-ui, sans-serif; font-size: var(--t-m); line-height: 1.55; font-synthesis: none; font-variant-numeric: lining-nums; }
+.who, .band h2, h2.big, .item h4, .case-top h1, .sec h2, .next strong, .kb-big, .name span, h3.group { letter-spacing: 0; }
+a, button { transition: color .12s, background-color .12s; }
+/* a clip that has not loaded yet: a dim lamp in the colour of its floor, not a broken screen. One pixel smaller than the clip, so that it never shows as a line along its edge */
+.shot, .band video, .reel .screen { --lamp: color-mix(in srgb, var(--ground, var(--warm)) var(--glow, 35%), var(--page)); background: linear-gradient(var(--lamp), var(--lamp)) 50% / calc(100% - 2px) calc(100% - 2px) no-repeat; }
+.item .shot, .reel .screen { --glow: 24%; }
+::selection { background: var(--warm); color: var(--ink); }
+.skip { background: var(--warm); color: var(--ink); }
+
+/* a lit floor: as wide at the back as what stands on it, open to the whole page in front.
+   A flat fill painted past the box (border-image), so it never adds to the width of the page */
+.band::before, .next::before, .hero > div::before, .case-top::before, .fig::before, .fig::after, .sec.lit::before {
+  content: ""; position: absolute; z-index: -1; inset: var(--back, 0px) var(--gut) 0; border: 0 solid; border-image: conic-gradient(var(--lit, var(--ground)) 0 0) fill 0 / 0 / 0 var(--gut) var(--more, 0px);
+  clip-path: polygon(0 0, 100% 0, calc(100% + var(--gut)) min(100% + var(--more, 0px), var(--lip)), calc(100% + var(--gut)) calc(100% + var(--more, 0px)), calc(-1 * var(--gut)) calc(100% + var(--more, 0px)), calc(-1 * var(--gut)) min(100% + var(--more, 0px), var(--lip)));
+}
+
+/* the middle of a project page: the light simply crosses the page. The slanted stage is kept for the hero, the projects and the four steps of BabbleBlitz */
+.fig:not(.steps)::before, .fig:not(.steps)::after, .sec.lit::before { clip-path: none; }
+
+/* ---- header ---- */
+.top { padding: 14px var(--gut); font-weight: 400; gap: 2px 26px; }
+.top .home { font-size: 1.25rem; font-weight: 700; }
+.top .right { gap: 0 26px; }
+.top a, .top button { padding: 10px 0; }
+
+/* ---- the name, standing on its floor ---- */
+.hero { display: block; padding: clamp(4px, .6vw, 12px) 0 0; }
+.hero .name { margin: 0 var(--gut); z-index: 1; }
+.name canvas, .name-fall { filter: brightness(1.24) saturate(1.08); }      /* the light on it */
+/* app.js paints places without a tile in #cfd4e4, made for a white page; under this light that is a white name for the second before the tiles land. The two filters are in index.html (put there by restyle.py): #hole changes only that one colour into an unlit red, #fall darkens every tile that is not picked out */
+.name.drawn canvas { filter: url(#hole) brightness(1.24) saturate(1.08); }
+.hero:has(~ .peek.on) .name canvas { filter: url(#fall); animation: dusk .4s ease-in; }      /* .peek.on: a project is picked out. Not .can, which app.js leaves on after the pointer has gone */
+@keyframes dusk { from { opacity: .3; } }      /* the light goes down and comes up again on one project; covers the quarter second in which app.js fades the tiles */
+@media (prefers-reduced-motion: reduce) { .hero .name canvas { animation: none !important; } }
+.name span { font-family: var(--block); font-weight: 400; font-stretch: 100%; font-size: 17cqw; line-height: .87; }
+.hero > div { position: relative; z-index: 0; margin: -30px 0 0; padding: calc(30px + clamp(18px, 1.8vw, 32px)) var(--gut) clamp(22px, 2vw, 34px); color: var(--ink); --lit: var(--warm);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 clamp(32px, 6vw, 110px); align-items: start; }
+.hero > div::before { bottom: -1px; }      /* no hairline between his floor and the button hanging from it */
+.who { grid-area: 1 / 1; font-size: clamp(1.9rem, var(--w) * .0425, 3.8rem); line-height: 1.05; font-weight: 800; }
+.line { grid-area: 2 / 1; color: inherit; font-size: 1.1875rem; max-width: 40ch; margin-top: 10px; text-wrap: pretty; }
+.hero .roles { grid-area: 1 / 2 / span 2; margin: 0; }
+.hero .roles ul { gap: 6px 30px; }
+.roles button { font-size: 1.125rem; font-weight: 650; min-height: 52px; }
+.hero .roles .say { color: inherit; margin-top: 6px; }
+.peek { background: var(--text); color: var(--ink); }
+
+/* ---- reel: hangs from the front edge of his floor; times and warning stand in the hall ---- */
+.reel { padding: 0; }
+.reel .screen { width: auto; margin: 0 var(--gut); }
+.reel .screen:not(.playing) video { background: none; }
+.go { background: none; display: block; padding: 0; font-size: var(--t-l); line-height: 1.05; }
+.go span { position: absolute; left: 0; top: 0; background: var(--warm); color: var(--ink); height: 3.6em; display: flex; flex-direction: column; justify-content: center; padding: 0 1.4em 0 3.5em; transition: background-color .12s; }
+.go svg { position: absolute; z-index: 1; left: .6em; top: .6em; width: 2.4em; }
+.go:hover span { background: var(--text); }
+.go small { font-weight: 400; line-height: 1.3; }
+.marks, .reel .note { margin-inline: var(--gut); }
+.marks { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 0 24px; margin-top: 22px; }
+.marks button { justify-self: start; white-space: nowrap; text-align: left; font-size: 1.125rem; min-height: 40px; font-weight: 650; display: flex; align-items: baseline; gap: 10px; }
+.marks button span { min-width: 2.6em; font-weight: 400; margin: 0; }
+.marks button[aria-current] span { color: inherit; }
+.reel .note { margin-top: 10px; }
+
+/* ---- projects: picture above, its name painted across the floor ---- */
+#work, .rest { padding-top: clamp(80px, 9vw, 160px); }
+.band, .case-top { --n: calc(var(--w) / var(--em)); }
+.band { position: relative; z-index: 0; background: none; color: var(--on); padding: 0 var(--gut); margin: 0 0 clamp(80px, 9vw, 160px); display: flex; flex-direction: column;
+  --full: calc(var(--w) * 9 / 16); --foot: 186px; --shot: round(down, min(var(--full), max(var(--w) * .5, 100svh - var(--n) * .8 - var(--foot))), 1px); --back: calc(var(--shot) - 1px); }      /* picture and floor together fill one screen */
+.band.wibblets, .case-top.wibblets { --full: calc(var(--w) * .455); }      /* cut just above the game's blue + button, so the lawn runs into the floor */
+.band video { order: 1; height: var(--shot); aspect-ratio: auto; object-position: 50% 0; }
+.band .txt { order: 2; display: flex; flex-flow: row wrap; align-items: center; justify-content: flex-start; gap: 22px clamp(20px, 2.4vw, 40px); padding: 26px 0 32px; }
+.band h2, .case-top h1, .next strong { font: 400 var(--n)/.8 var(--block); margin: 0 0 0 calc(var(--n) * var(--in) * -1); white-space: nowrap; overflow-wrap: normal; }
+.band h2 { flex: 0 0 calc(100% + var(--n) * var(--in)); order: -1; }
+.band:hover, .next:hover { --lit: color-mix(in srgb, var(--ground), #fff 32%); }
+.band .icons { flex: none; margin: 0; }
+.band p { flex: 1 1 10em; max-width: 30em; font-size: 1.1875rem; line-height: 1.4; text-wrap: pretty; }
+.band p strong { font-size: 1.0625em; line-height: 1.3; display: block; }
+.band .open { flex: none; margin-left: auto; background: var(--on); color: var(--ground); font-size: 1.25rem; font-weight: 700; line-height: 1.2; padding: 16px 22px; text-decoration: none; }
+.band:hover .open { background: var(--page); color: var(--text); }
+.band:focus-visible { outline: 4px solid var(--text); outline-offset: -4px; }
+.band:focus-visible .open { box-shadow: 0 0 0 4px var(--lit, var(--ground)), 0 0 0 8px var(--on); }
+.marks button:hover { text-decoration-thickness: .12em; }
+.marks button[aria-current] { background: var(--warm); color: var(--ink); text-decoration: none; box-shadow: -8px 0 0 var(--warm), 8px 0 0 var(--warm); }
+
+/* wide windows are low windows: the words under the name need two lines there, so the floor is shallower and the picture gets the room */
+@media (min-width: 1500px) {
+  .band { --foot: 130px; } .band .txt { padding: 18px 0 20px; row-gap: 14px; }
+}
+
+/* ---- other work: pictures and words in the hall, no floors; the light falls on the one you point at, tab to or reach from the name ---- */
+.more { padding-top: clamp(20px, 3vw, 48px); padding-bottom: clamp(80px, 9vw, 160px); }
+.more > header { display: block; }
+h2.big { font: 400 clamp(2.85rem, 9.4vw, 11rem)/.86 var(--block); }
+.more > header h2.big { font-size: calc(var(--w) / 7.36); white-space: nowrap; }
+.more:has(.rest) { padding-top: clamp(80px, 9vw, 160px); } .more:has(.rest) > header h2.big { font-size: calc(var(--w) / 10.4); }
+.sorted h2.big { font-size: clamp(2.4rem, 6.4vw, 7rem); max-width: 12.5em; }
+.sorted button { font-size: 1.125rem; }
+h3.group { border: 0; padding: 0; font-size: clamp(2.1rem, 3.6vw, 3.8rem); line-height: 1.05; font-weight: 800; margin: clamp(80px, 9vw, 160px) 0 clamp(20px, 2.2vw, 34px); }
+.more > header + h3.group { margin-top: clamp(28px, 3vw, 52px); }
+.grid { position: relative; z-index: 0; row-gap: clamp(48px, 5vw, 88px); }
+/* the captions are short and the margins wide: the floor of the steps goes on under the words that follow, so its sides stay as steep as the others */
+@media (min-width: 901px) {
+  .group + .grid:has(#concinnity) .item { grid-column: span 6; }
+  .fig.steps:has(+ .sec.lit p) { --more: calc(var(--gut) * 1.4); }
+}
+.item h4 { transition: color .12s; } .item:target h4, .item:focus-within h4 { color: var(--warm); } .item:target .shot, .item:focus-within .shot { outline: 6px solid var(--warm); outline-offset: 0; }
+@media (hover: hover) { .item:hover h4 { color: var(--warm); } }
+.item .cap { margin-top: 16px; }
+.item h4 { font-size: 1.625rem; font-weight: 800; }
+.item p { line-height: 1.5; }
+.item a { font-weight: 650; font-size: 1.125rem; }
+@media (min-width: 601px) and (max-width: 1200px) { .item .cap { flex-wrap: wrap; gap: 6px 10px; } .item h4 { font-size: 1.4rem; } .item .icons img { width: 34px; height: 34px; } }
+.warn { background: rgb(27 7 16 / .8); font-size: 1.125rem; color: var(--text); }
+.snd, .warn.on { background: var(--text); color: var(--ink); font-size: 1.0625rem; min-height: 44px; }
+.snd:hover, .warn.on:hover { background: var(--warm); }
+.snd:focus-visible { outline-color: var(--ink); }
+.icons img { width: 40px; height: 40px; }
+
+/* ---- about ---- */
+.about { border-top: 0; }
+.about h2.big { font-size: clamp(2.85rem, 8vw, 8.4rem); }
+.about .kb { --kb: var(--warm) !important; --kb-on: var(--ink); }
+.about .kb .kb-bar { background: var(--kb); }
+.about .kb .kb-say { margin-bottom: 120px; } .about .kb::before { margin-top: -120px; }      /* the sign that stays on screen leaves before the edge of the panel can cut its words */
+.cv { gap: 18px; }
+.cv dt { font-weight: 700; color: var(--warm); font-size: 1.125rem; }
+
+/* ---- project page: you walk in, and it is the same stage ---- */
+.case-top { position: relative; z-index: 1; background: none; color: var(--on); display: grid; grid-template-columns: minmax(0, 1fr); padding: 0 var(--gut);
+  --full: calc(var(--w) * 9 / 16); --foot: 240px; --shot: round(down, min(var(--full), max(var(--w) * .5, 100svh - var(--n) * .8 - var(--foot))), 1px); --back: calc(var(--shot) - 1px); }
+.case-top::before { bottom: -1px; }
+.case-top .in { grid-area: 1 / 1 / span 3; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; gap: 0; padding: 0; }
+.case-top h1 { grid-row: 2; margin-top: 26px; }
+.case-top .in > div { grid-row: 3; display: flex; align-items: center; gap: 16px 24px; padding: 24px 0 28px; }
+.case-top .icons { flex: none; }
+.case-top .icons img { width: 48px; height: 48px; }
+.case-top .in p { margin: 0; font-size: clamp(1.35rem, 2vw, 2.1rem); line-height: 1.2; font-weight: 650; text-wrap: balance; }
+.stage { background: none; padding: 0; grid-area: 1 / 1; z-index: 1; }
+.stage::after { content: none; }
+.stage .shot, .stage .shot video { height: var(--shot); aspect-ratio: auto; object-position: 50% 0; }
+@media (min-width: 1500px) {
+  .case-top { --foot: 176px; } .case-top h1 { margin-top: 18px; } .case-top .in > div { padding: 16px 0 14px; } .case-top .in p { font-size: 1.85rem; }
+}
+/* while the clip plays with its sound the whole picture shows, uncropped. Two ways to know: the button that was pressed keeps the focus, and browsers that have :muted can ask */
+@supports selector(:muted) { .stage .shot video:not(:muted) { object-fit: contain; } }
+@supports not selector(:muted) { .stage .shot:has(.snd:focus) video { object-fit: contain; } }
+.floor { background: var(--ground); color: var(--on); padding: 0 var(--gut) clamp(34px, 3.6vw, 60px); }
+.floor .stage-note { padding: 0; color: inherit; }
+.floor .facts { padding: 26px 0 0; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 24px clamp(26px, 3vw, 56px); }
+.floor .facts dt { color: inherit; }
+.floor .facts dd { font-size: 1.25rem; line-height: 1.2; font-weight: 700; text-wrap: pretty; }
+.floor .facts .key dd { font-size: 1.625rem; line-height: 1.12; }      /* his role, and the result */
+@media (min-width: 1100px) {      /* columns by how much each has to say */
+  .floor .facts { gap: 24px clamp(26px, 2.6vw, 50px); grid-template-columns: 1.6fr 1.6fr .75fr 1.5fr 1.2fr; }
+  article:has(> .turtle) .facts { grid-template-columns: 1.1fr 1.7fr 1.15fr 1.5fr .5fr; }
+  article:has(> .soundplate) .facts { grid-template-columns: 1.5fr 1.8fr 1.1fr 1.3fr; }
+  article:has(> .wibblets) .facts { grid-template-columns: 1.4fr 1.6fr .7fr 1.7fr; }
+}
+.floor .play { padding: 28px 0 0; gap: 12px; font-size: 1.25rem; font-weight: 700; }
+.floor .play a { background: var(--on); color: var(--ground); text-decoration: none; padding: 14px 20px; line-height: 1.2; }
+.floor .play a:hover { background: var(--page); color: var(--text); }
+
+/* words in the hall: heading left, text right */
+.sec { padding-block: clamp(60px, 6.6vw, 116px); }
+.sec h2 { color: var(--ground); font-size: clamp(2rem, 3vw, 3.2rem); line-height: 1.12; font-weight: 800; text-wrap: balance; }
+.sec .body { font-size: 1.1875rem; line-height: 1.6; max-width: 62ch; }
+.sec blockquote { border: 0; padding: 0; margin: 1.4em 0 0; font-size: clamp(1.7rem, 2.5vw, 2.4rem); line-height: 1.2; font-weight: 650; color: var(--text); text-wrap: balance; }
+.sec blockquote cite { font-size: 1.0625rem; line-height: 1.5; margin-top: 12px; }
+/* words in the light: heading across the floor, text in two columns */
+.sec.lit { position: relative; z-index: 0; display: block; color: var(--on); padding-block: clamp(44px, 4.6vw, 80px) clamp(48px, 5vw, 88px); --soft: var(--on); }
+.sec.lit h2 { color: inherit; font-size: clamp(2.5rem, 5.4vw, 5.6rem); line-height: 1.02; max-width: none; margin-bottom: clamp(18px, 2vw, 34px); }
+.sec.lit .body { max-width: 66ch; }
+.sec.lit .body:has(> p ~ p) { max-width: none; columns: 2; column-gap: clamp(32px, 5vw, 90px); }
+.sec.lit .body > * { break-inside: avoid; }
+.sec.lit blockquote { color: inherit; max-width: 34em; }
+.fig + .sec.lit { padding-top: clamp(14px, 1.6vw, 28px); margin-top: -1px; } .fig + .sec.lit::before { content: none; } .fig + .sec.lit { background: var(--ground); }
+@media (min-width: 901px) { .fig.steps + .sec.lit { background: linear-gradient(transparent calc(var(--gut) * 1.4 - 3px), var(--ground) 0); } }
+
+
+/* pictures stand in a row at the back of the floor, whatever their height; their captions are on it */
+.fig { grid-template-rows: auto auto; position: relative; z-index: 0; padding: clamp(10px, 1vw, 20px) var(--gut) 0; gap: 0 var(--gap); }
+.sec.lit + .fig { padding-top: clamp(60px, 6.6vw, 116px); }
+.fig figure { display: grid; grid-row: 1 / span 2; grid-template-rows: subgrid; }
+.fig figure > :first-child { align-self: end; }
+.fig figure > img { background: none; height: auto; }
+.fig::before { grid-area: 2 / 1 / 3 / -1; inset: -1px 0 0; }
+.fig::after { content: none; }
+.fig figcaption { color: var(--on); margin: 0; padding: 16px 0 28px; font-size: 1.0625rem; }
+
+/* ---- next project and footer ---- */
+.next { --n: calc(var(--w) / var(--em)); position: relative; z-index: 0; background: none; margin: clamp(90px, 10vw, 180px) 0 0; padding: clamp(28px, 3vw, 52px) var(--gut) clamp(40px, 4vw, 70px); font-size: 1.25rem; }
+.next strong { margin-top: 22px; }
+.next:hover strong { text-decoration: none; }
+body > footer { background: var(--ink); color: var(--text); font: 400 calc(var(--w) / 16)/.8 var(--block); display: grid; grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: .3em .8em; padding: clamp(36px, 3.8vw, 70px) var(--gut) clamp(30px, 2.6vw, 50px); }
+body > footer a { text-decoration: none; }
+body > footer a[href^="mailto"] { grid-row: 1 / span 2; font-size: 2.22em; margin-left: -.02em; }      /* the one that matters most, as tall as the other two together */
+body > footer a:nth-of-type(2) { align-self: start; } body > footer a:nth-of-type(3) { align-self: end; }
+body > footer a:hover { color: var(--warm); }
+body > footer p { font-family: "Site", sans-serif; line-height: 1.55; color: #cfa99b; max-width: 74ch; margin-top: 14px; grid-column: 1 / -1; }
+
+@media (max-width: 900px) {
+  .hero > div { grid-template-columns: minmax(0, 1fr); gap: 0; } .hero .roles { grid-area: 3 / 1; margin-top: 14px; }
+  .sec.lit .body:has(> p ~ p) { columns: auto; }
+  /* pictures come one under the other (the steps two by two), each on its own piece of floor */
+  .fig:has(figure:nth-child(2)) { grid-template-rows: auto auto auto auto; } .fig figure { grid-row: auto / span 2; } .fig figure:nth-child(2) > :first-child { margin-top: 40px; }
+  .fig:has(figure:nth-child(2))::after { content: ""; grid-area: 4 / 1 / 5 / -1; inset: -1px 0 0; }
+  .fig.steps figure:nth-child(2) > :first-child { margin-top: 0; } .fig.steps figure:nth-child(n+3) > :first-child { margin-top: 40px; }
+}
+@media (max-width: 760px) {
+  :root { --t-m: 1.0625rem; --bar: 0px; }
+  .band.wibblets, .case-top.wibblets { --full: calc(var(--w) * 9 / 16); }
+  .turtle { --em: 5.6; --in: .012; } .turtle h2, .turtle h1, .turtle strong { white-space: normal; line-height: .84; }
+  .band .txt { gap: 14px; padding: 22px 0 30px; } .band p { flex: 0 0 100%; font-size: 1.125rem; } .band .open { margin: 6px 0 0; }
+  .case-top h1 { margin-top: 24px; } .case-top .in > div { display: block; padding: 18px 0 22px; } .case-top .in p { margin-top: 12px; }
+  .go { font-size: 1.2rem; } .go small { font-size: 1rem; }
+  .marks { display: flex; gap: 0 20px; margin-top: 14px; } .marks button { font-size: 1.0625rem; gap: 7px; min-height: 44px; align-items: center; } .marks button span { min-width: 0; }
+  body > footer { font-size: calc(var(--w) / 6.9); grid-template-columns: minmax(0, 1fr); gap: .34em; } body > footer a[href^="mailto"] { grid-row: auto; font-size: 2em; } body > footer a { padding: 4px 0; }
+}
+@media (max-width: 600px) {
+  /* two lines: his name and the two links to the work, then the rest */
+  .top { gap: 0 9px; padding-block: 8px 6px; justify-content: space-between; } .top .right { display: contents; } .top .home { font-size: 1.0625rem; } .top a, .top button { padding: 9px 0; }
+  .hero .roles ul { grid-template-columns: 1fr 1fr; gap: 2px 6px; } .hero .roles button { gap: 8px; font-size: 1.0625rem; } .hero .roles button img { width: 40px; height: 40px; }
+}
+@media (max-width: 380px) {
+  :root { --w: calc(100vw - 40px); } .top { column-gap: 6px; } .top .home { font-size: 1rem; }
+  .hero .roles button { gap: 6px; font-size: 1rem; } .hero .roles button img { width: 36px; height: 36px; } }

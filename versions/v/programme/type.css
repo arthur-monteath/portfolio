@@ -1,0 +1,371 @@
+/* PROGRAMME. One ink on coloured stock: each project is a sheet of its own paper, on the home page and inside. Twelve columns, pictures that run off two edges of their sheet, captions on a rail at the right.
+   Reading face: Grenze (below weight 550). Anything from weight 550 up is Arthur's own hand ("Site" switches by itself).
+   Arthur Block: his name, the project titles (each exactly as wide as its picture), the section titles at half that size, and EMAIL on the last page. */
+@font-face { font-family: "Site"; src: url("fonts/grenze-400.woff2") format("woff2"); font-weight: 100 449; font-style: normal; font-display: swap; size-adjust: 119%; }
+@font-face { font-family: "Site"; src: url("fonts/grenze-500.woff2") format("woff2"); font-weight: 450 549; font-style: normal; font-display: swap; size-adjust: 119%; }
+@font-face { font-family: "Site"; src: url("fonts/grenze-400-italic.woff2") format("woff2"); font-weight: 100 549; font-style: italic; font-display: swap; size-adjust: 119%; }
+@font-face { font-family: "Site"; src: url("fonts/arthur-hand.woff2") format("woff2"); font-weight: 550 900; font-style: normal; font-display: swap; size-adjust: 113%; }
+@font-face { font-family: "Site"; src: url("fonts/arthur-hand.woff2") format("woff2"); font-weight: 550 900; font-style: italic; font-display: swap; size-adjust: 113%; }
+@font-face { font-family: "Arthur Hand"; src: url("fonts/arthur-hand.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Arthur Block"; src: url("fonts/arthur-block.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+/* ---------- paper and ink ---------- */
+:root {
+  --sky: #c3e3f7; --page: var(--sky); --ink: #3a1b16; --soft: #64382f; --line: #3a1b16; --panel: #c3e3f7;
+  --gut: clamp(20px, 2vw, 40px); --gap: clamp(16px, 2.6vw, 48px);
+  --t-s: clamp(1.0625rem, .97rem + .13vw, 1.18rem); --t-m: clamp(1.1875rem, 1.02rem + .21vw, 1.34rem); --t-p: clamp(1.3125rem, 1rem + .47vw, 1.65rem); --t-n: clamp(1.125rem, 1rem + .17vw, 1.25rem); --t-l: clamp(1.5rem, 1.2rem + .85vw, 2.15rem);
+  --step: clamp(72px, 9vw, 160px);                                              /* between one exhibit and the next */
+  --rail: calc((100% - 2 * var(--gut) + var(--gap)) / 4 - var(--gap));          /* three of the twelve columns */
+  --nine: calc((100cqw + var(--gap)) * .75 - var(--gap)); --half: calc(50cqw - var(--gap));
+  --sheet: clamp(30px, 3.4vw, 62px);                                           /* paper above a title */
+  --big: calc(((100vw - 2 * var(--gut) + var(--gap)) * 5 / 12 - var(--gap)) / 7.3);   /* OTHER WORK is as wide as the first picture under it; the other section titles take the same size */
+}
+/* every project has its stock, taken from its own pictures; the ink never changes */
+.babble { --stock: #f7bfbc; } .wibblets { --stock: #9fe8cf; } .soundplate { --stock: #d3caf6; } .turtle { --stock: #ffbe68; }
+.band, .case-top, .next { --ground: var(--page); --on: var(--ink); }
+.band { --page: var(--stock); }
+html:has(.case-top.babble) { --page: #f7bfbc; } html:has(.case-top.wibblets) { --page: #9fe8cf; } html:has(.case-top.soundplate) { --page: #d3caf6; } html:has(.case-top.turtle) { --page: #ffbe68; }
+
+body { position: relative; font: 400 var(--t-m)/1.42 "Site", Georgia, serif; font-variant-numeric: lining-nums; font-synthesis: none; }
+::selection { background: var(--ink); color: var(--page); }
+strong, b { font-weight: 650; }
+.who, .band h2, h2.big, .item h4, .case-top h1, .sec h2, .next strong, .kb-big, .name span, h3.group, .go { letter-spacing: 0; font-stretch: 100%; }
+.todo { display: none !important; } .sec:has(.todo):not(:has(p, blockquote, figure, ul)) { display: none; }   /* unanswered notes, hidden in the trials */
+
+/* his capitals. The box is as tall as the letters, so the space above and below is really the space you see */
+.band h2, h2.big, .case-top h1, .next strong { font: 400 1em/.84 "Arthur Block", "Site", sans-serif; text-wrap: balance; overflow-wrap: normal; margin: 0; }
+.name span { font: 400 17cqw/.87 "Arthur Block", "Site", sans-serif; }
+#work, .rest, .more, .case-top .in, .next { container-type: inline-size; }
+/* measured on the painted letters, not on their boxes: the first stroke stands on the margin and the last one ends with the picture. In Turtle's Rampage the bar of the T hangs out as far as the R stands in */
+.case-top h1, .band h2, .next strong { --measure: 100cqw; }
+:is(.case-top.babble h1, .band.babble h2, .next.babble strong) { font-size: calc(var(--measure) / 7.397); margin: 0 0 0 -.031em; }
+:is(.case-top.wibblets h1, .band.wibblets h2, .next.wibblets strong) { font-size: calc(var(--measure) / 5.566); margin: 0 -.006em 0 .016em; }
+:is(.case-top.soundplate h1, .band.soundplate h2, .next.soundplate strong) { font-size: calc(var(--measure) / 7.38); margin: 0 0 0 .016em; }
+:is(.case-top.turtle h1, .band.turtle h2, .next.turtle strong) { font-size: calc(var(--measure) / 5.467); margin: 0 0 0 0; }
+
+/* ---------- contents (the header) ---------- */
+.top { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 0 20px; padding: 10px var(--gut) 6px; font-size: var(--t-n); font-weight: 400; }
+.top .right { display: contents; }
+.top a, .top button { display: flex; align-items: center; min-height: 44px; padding: 0; text-align: left; line-height: 1.2; }
+.top :is(a, button):hover { text-decoration: underline; text-underline-offset: .16em; text-decoration-thickness: .09em; }
+.top .home { grid-column: 1 / -1; font-weight: 700; }
+.top .right > :is(a, button) { white-space: nowrap; }
+body:has(.hero) .home:not(:focus-visible) { position: absolute; min-height: 0; clip-path: inset(50%); pointer-events: none; }    /* the big name stands right beside it */
+
+/* ---------- cover ---------- */
+.hero { display: block; padding: 10px var(--gut) 28px; }
+.hero > div { margin-top: 22px; }
+.who { font-size: clamp(2rem, 1.35rem + 1.7vw, 3.1rem); line-height: .98; font-weight: 800; }
+.line { margin-top: 12px; font-size: clamp(1.3125rem, .4rem + 1.15vw, 2rem); line-height: 1.26; color: var(--ink); max-width: 30ch; }
+.roles { margin-top: 20px; }
+.hero .roles ul { grid-template-columns: repeat(auto-fit, minmax(max(168px, 34%), 1fr)); gap: 4px 6px; }
+.roles button { gap: 8px; min-height: 48px; font-size: clamp(1rem, .78rem + .27vw, 1.2rem); }
+.roles .say { margin-top: 8px; }
+
+/* a control sits in a corner cut out of the picture: the paper shows through */
+.reel { padding: 0 0 calc(var(--step) * .8); }
+.go { inset: 0 0 -1px; background: none; padding: 0; display: grid; grid-template-columns: auto auto 1fr; align-content: end; gap: 0; color: var(--ink); font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.3rem); line-height: 1; font-weight: 800; }
+.go::before { content: ""; grid-area: 1 / 1 / 2 / 3; align-self: stretch; background: var(--page); }
+.go > * { grid-row: 1; align-self: end; } .go > svg { grid-column: 1; } .go > span { grid-column: 2; }
+.go svg { box-sizing: content-box; width: 56px; height: 56px; padding: 14px 14px 12px var(--gut); }
+.go circle { fill: var(--ink); } .go path { fill: var(--page); }
+.go span { padding: 14px 22px 12px 0; align-content: center; }
+.go small { font-size: var(--t-s); font-weight: 400; margin-top: 5px; line-height: 1.1; }
+.go:hover span { text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .12em; }
+/* while it plays, all of it and its controls are on the screen */
+.playing, .playing video { scroll-margin: 24px 0; } .playing video { max-height: calc(100svh - 48px); }
+.go:hover small { text-decoration: none; }
+.go:focus-visible { box-shadow: none; outline: 4px solid var(--ink); outline-offset: -4px; }
+/* running times */
+.marks { display: block; columns: 2; column-gap: 10px; margin: 18px var(--gut) 0; }
+.marks button { display: grid; grid-template-columns: 2.7rem 1fr; width: 100%; padding: 5px 0; min-height: 34px; align-items: baseline; text-align: left; line-height: 1.2; break-inside: avoid; font-weight: 600; }
+.marks button span { color: var(--ink); font-weight: 400; margin: 0; }
+.marks button:hover, .marks button[aria-current] { text-decoration-thickness: .09em; text-underline-offset: .16em; }
+.note { margin: 14px var(--gut) 0; }
+
+/* ---------- the four exhibits ---------- */
+#work, .rest { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--gap); padding: 0 var(--gut); }      /* the sheets lie edge to edge */
+.band { grid-column: 1 / -1; margin-inline: calc(-1 * var(--gut)); padding: var(--sheet) var(--gut) 0; background: var(--stock); display: grid; grid-template-columns: subgrid; grid-template-rows: auto auto repeat(3, auto); gap: 0 var(--gap); align-items: start; }
+.band .txt { grid-area: 1 / 1 / -1 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; padding: 0; gap: 0 var(--gap); position: relative; z-index: 1; }
+.band video { background: var(--wait); grid-area: 2 / 1 / 3 / -1; width: calc(100% + 2 * var(--gut)); max-width: none; height: auto; margin: 18px calc(-1 * var(--gut)) 0; }
+.band h2 { grid-area: 1 / 1 / 2 / -1; transition: color .15s; }
+.band .icons { grid-area: 2 / 1 / 3 / -1; }
+.band .txt > p, .band .open { grid-column: 1 / -1; }
+.band p { grid-row: 3; font-size: clamp(1.375rem, .2rem + 1.55vw, 2.3rem); line-height: 1.2; padding-top: 14px; text-wrap: pretty; }
+.band p + p { grid-row: 4; font-size: clamp(1.25rem, .3rem + 1.25vw, 2rem); line-height: 1.16; padding-top: 12px; }
+.band .open { grid-row: 5; margin: 14px 0 var(--sheet); justify-self: start; font-size: clamp(1.5625rem, .55rem + 1.2vw, 2rem); line-height: 1.1; font-weight: 700; text-decoration-thickness: .1em; text-underline-offset: .18em; }
+.band:hover .open { text-decoration-thickness: .18em; }
+.band:hover h2 { color: var(--press); }
+.band, .case-top, .item, .fig { --wait: color-mix(in srgb, var(--page) 80%, var(--ink)); } .shot, .shot video { background: var(--wait); }      /* before a picture has loaded: a darker patch of the same paper */
+.babble { --press: #9c1c22; } .wibblets { --press: #10652a; } .soundplate { --press: #4a3f9c; } .turtle { --press: #0a5a86; }
+.band:focus-visible, .next:focus-visible { outline: 4px solid var(--ink); outline-offset: -10px; z-index: 1; }
+/* the stones of a project in the cut corner of its picture */
+.band .icons, .item .icons { gap: 5px; margin: 0; background: var(--page); }
+.band .icons { align-self: end; justify-self: end; margin: 0 calc(-1 * var(--gut)) -1px 0; padding: 9px var(--gut) 0 10px; }
+.band .icons img { width: 42px; height: 42px; }
+/* Turtle's Rampage has its score, coins and weapons along the foot of the picture, so nothing is cut out of it: the stones lie on the paper */
+.turtle .icons { background: none; } .band.turtle .icons { grid-row: 5; align-self: center; margin: 14px 0 var(--sheet); padding: 0; }
+
+/* ---------- other work ---------- */
+.more { padding: var(--step) var(--gut); }
+.more > header { display: block; margin-bottom: 24px; }
+h2.big { font-size: max(2.9rem, var(--big)); }
+.more h2.big { font-size: max(2.9rem, calc(((100cqw + var(--gap)) * 5 / 12 - var(--gap)) / 7.3)); }      /* from the page itself, so a scrollbar cannot push it onto two lines */
+.about > h2.big { margin-left: .031em; }
+h3.group { border: 0; padding: 0; margin: var(--step) 0 16px; font-size: clamp(2.2rem, .7rem + 2.7vw, 4.2rem); line-height: .96; font-weight: 800; text-wrap: balance; }
+.grid:not(:has(.item)) { display: none; }
+.grid { gap: clamp(38px, 4.4vw, 76px) var(--gap); }
+.item, .item.wide { grid-column: 1 / -1; margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); }        /* the item carries the bleed, its picture uses it */
+.item .shot { margin-inline: calc(-1 * var(--gut)); }
+.item .cap { position: relative; display: block; margin-top: 0; padding-top: 14px; }
+.item .icons { position: absolute; right: calc(-1 * var(--gut)); bottom: calc(100% - 1px); padding: 7px var(--gut) 0 8px; }
+.item .icons img { width: 34px; height: 34px; }
+.item h4 { font-size: 1.625rem; line-height: 1; font-weight: 750; text-wrap: balance; }
+.item p { line-height: 1.36; margin-top: 7px; }
+.item .cap + p { font-size: var(--t-m); margin-top: 8px; }
+.item a { font-weight: 650; display: inline-block; padding: 4px 0; }
+.item:target .shot { outline: 5px solid var(--ink); outline-offset: 4px; }
+.warn { background: rgb(58 27 22 / .8); font-size: 1.1875rem; padding-bottom: 40px; text-wrap: balance; }
+.snd, .warn.on { inset: -1px 0 auto auto; background: var(--page); color: var(--ink); padding: 0 0 9px 13px; min-height: 44px; font-weight: 700; font-size: 1.0625rem; }
+.stage .snd, .fig .snd { inset: auto 0 -1px auto; } .fig .snd { padding: 9px var(--gut) 0 13px; }
+.snd, .warn.on { text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: .09em; } .snd:hover, .warn.on:hover { text-decoration-thickness: .17em; }      /* it plays when you press it, so it has the line every other link has */
+.item :is(.snd, .warn.on), .stage .snd { padding-right: var(--gut); padding-top: 9px; }
+.snd:focus-visible, .warn.on:focus-visible { outline: 3px solid var(--ink); outline-offset: -4px; box-shadow: none; }
+/* a skill picked: a title in the same capitals as every other */
+.sorted { padding: var(--step) var(--gut) 34px; }
+.sorted h2.big { font-size: clamp(2.5rem, 6.6vw, 8rem); line-height: .9; max-width: 11.5em; }
+.sorted button { font-size: var(--t-m); }
+.rest { margin: 0 calc(-1 * var(--gut)) var(--step); }
+/* ---------- about ---------- */
+.about, .about.kb-on { border: 0; container-type: normal; }
+.about.kb-on > .words { padding-top: clamp(20px, 2.4vw, 40px); }
+.cv { gap: .7em; margin-top: 0 !important; font-size: clamp(1.1875rem, .72rem + .66vw, 1.55rem); line-height: 1.36; }
+.cv div { grid-template-columns: 4.9em 1fr; gap: 14px; }
+.cv dt { text-align: right; white-space: nowrap; font-size: .95em; color: var(--ink); font-weight: 650; line-height: 1.42; }
+.kb.kb { background: var(--kb, #fff); } .kb.kb .kb-bar { background: var(--kb, #fff); }      /* the only white sheet, for the only photograph of him */
+.kb .kb-big { font-size: var(--t-l); line-height: 1; font-weight: 800; }
+.kb .kb-small { font-size: var(--t-s); font-weight: 400; line-height: 1.3; }
+.kb .kb-again { font-size: var(--t-s); }
+
+/* ---------- a project's page ---------- */
+.case-top { position: relative; background: none; }
+.case-top .in { position: relative; display: block; padding: 14px 0 0; margin: 0 var(--gut); }
+.case-top .in > div { padding-top: 20px; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 14px; }
+.case-top .in p { margin: 0; font-size: clamp(1.5rem, 1.25rem + .7vw, 2.05rem); line-height: 1.16; font-weight: 400; text-wrap: pretty; }
+.case-top .icons img { width: 42px; height: 42px; }
+.stage { background: none; padding: 20px 0 0; } .stage::after { content: none; }
+.turtle .stage .snd { inset: 100% 0 auto auto; padding: 8px var(--gut) 0; }           /* the score runs along the foot of this picture: nothing is cut out of it */
+.stage-note { padding: 12px var(--gut) 0; color: var(--ink); }
+.facts { display: grid; grid-template-columns: none; gap: 12px; padding: 34px var(--gut) 10px; }
+.facts div { display: grid; grid-template-columns: 5rem 1fr; gap: 14px; align-items: baseline; }
+.facts dt { text-align: right; color: var(--ink); font-size: var(--t-m); }
+.facts dd { margin: 0; text-wrap: balance; font-size: 1.3125rem; line-height: 1.18; font-weight: 700; }
+.play { padding: 18px var(--gut) 0; gap: 4px 26px; font-size: 1.3125rem; font-weight: 750; font-stretch: 100%; line-height: 1.2; }
+.play a { padding: 8px 0; text-decoration-thickness: .09em; }
+.sec { display: block; padding: calc(clamp(40px, 4.8vw, 88px) + 24px) var(--gut) 0; }
+.sec h2 { max-width: none; font-size: clamp(2.25rem, 3.3vw, 3.75rem); line-height: 1; font-weight: 800; margin-bottom: 14px; text-wrap: balance; }
+.sec .body { max-width: none; }
+.sec .body p { max-width: 34em; text-wrap: pretty; }
+.sec blockquote { border: 0; padding: 0; margin: 0; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.6rem); line-height: 1.14; font-weight: 650; }
+.sec blockquote p { max-width: 24em; text-wrap: balance; }
+.sec blockquote cite { color: var(--ink); margin-top: 12px; line-height: 1.3; }
+.fig { padding: clamp(40px, 4.8vw, 88px) 0 0; row-gap: 34px; }
+.fig figure > img { background: none; }
+.fig figcaption { color: var(--ink); margin: 11px var(--gut) 0; line-height: 1.32; max-width: 44ch; }
+.steps { padding-inline: var(--gut); } .steps figcaption { margin-inline: 0; }
+.next { background: var(--stock); padding: 34px var(--gut) 40px; margin-top: var(--step); font-size: var(--t-m); }
+.next strong { transition: color .15s; } .next[class] strong { margin-top: 14px; }
+.next:hover strong { text-decoration: none; color: var(--press); }
+.next:focus-visible { outline-offset: -10px; }
+
+/* ---------- last page ---------- */
+body > footer { display: block; container-type: inline-size; padding: var(--sheet) var(--gut) 44px; color: var(--page); font-size: clamp(1.9rem, 1.4rem + 1.5vw, 3.2rem); line-height: 1.05; font-weight: 800; }
+body > footer > a { display: inline-block; margin-right: .8em; padding: 6px 0; text-decoration-thickness: .07em; text-underline-offset: .14em; }
+body > footer > a:hover { text-decoration-thickness: .14em; }
+body > footer > a[href^="mailto"] { display: block; width: fit-content; margin: 0 0 18px -.031em; padding: 0; font: 400 calc(100cqw / 3.306)/.84 "Arthur Block", "Site", sans-serif; text-decoration: none; }
+body > footer > a[href^="mailto"]:hover { text-decoration: underline; text-decoration-thickness: .05em; text-underline-offset: .09em; }
+body > footer p { margin-top: 26px; max-width: 36em; color: var(--page); font-size: var(--t-s); line-height: 1.4; }
+.fire + footer { padding-block: 40px 44px; }
+
+/* little Arthur's own things take the same ink */
+.buddy .buddy-say { border-color: var(--ink); color: var(--ink); font-size: 1.0625rem; line-height: 1.2; }
+.buddy-back.buddy-back, .buddy-fan.buddy-fan button span { color: var(--ink); border-color: var(--ink); }
+.buddy-back.buddy-back { font-size: 1.0625rem; }
+.buddy-fan.buddy-fan [aria-pressed="true"] span { background: var(--ink); color: #fff; }
+.peek { width: 260px; background: var(--ink); color: var(--sky); }
+
+@media (max-width: 999px) {
+  .hero, .band, .more > header, .sec, .case-top .in { grid-template-columns: minmax(0, 1fr); }
+  .band { grid-template-columns: subgrid; }
+  .band .txt { order: 0; padding: 0; }
+  .item, .item.wide { grid-column: 1 / -1; }
+  .marks button { min-height: 44px; } .item a, .band .open, .play a, .sorted button { padding-block: 10px; } .band .open { margin-top: 2px; }
+}
+@media (max-width: 759px) {
+  /* inside a project: his name and the two switches, then the four places to go */
+  body:has(.case-top) .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  body:has(.case-top) .top .right a { order: 3; } body:has(.case-top) .top::after { content: ""; order: 2; flex: 0 0 100%; }
+  body:has(.case-top) .top button { font-size: var(--t-s); }
+}
+@media (max-width: 379px) { body:has(.case-top) .top { column-gap: 5px; } body:has(.case-top) .top .home { font-size: 1rem; } body:has(.case-top) .top button { font-size: 1rem; } }
+@media (max-width: 349px) { body:has(.case-top) .top .home { flex: 0 0 100%; } }
+@media (min-width: 760px) and (max-width: 999px) { body:has(.case-top) .top { grid-template-columns: repeat(7, auto); } .top .home { grid-column: auto; } }
+@media (max-width: 639px) {
+  /* Turtle's Rampage: the stones get a line of their own under the picture */
+  .band.turtle { grid-template-rows: repeat(6, auto); } .band.turtle .icons { grid-row: 3; justify-self: start; margin: 14px 0 0; }
+  .band.turtle p { grid-row: 4; } .band.turtle p + p { grid-row: 5; } .band.turtle .open { grid-row: 6; }
+  /* on the phone the first two of a group are large; the rest are half as wide with the name beside them, so the list has an end */
+  .item:nth-child(n+3):not(:has(.snd, .warn)) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; align-items: end; }
+  .item:nth-child(n+3):not(:has(.snd, .warn)) > p { grid-column: 1 / -1; } .item:nth-child(n+3):not(:has(.snd, .warn)) .shot { margin-right: 0; }
+  .item:nth-child(n+3):not(:has(.snd, .warn)) .cap { padding: 0; } .item:nth-child(n+3):not(:has(.snd, .warn)) .icons { position: static; display: flex; padding: 0; margin: 10px 0 0; background: none; }
+}
+@media (min-width: 640px) and (max-width: 999px) {
+  body:has(.hero) .top { grid-template-columns: repeat(6, auto); }
+  .marks { columns: 3; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .item, .item.wide { grid-column: auto; margin: 0; padding: 0; }
+  .item .shot { margin: 0; } .item .icons { right: 0; padding-right: 0; }
+  .item :is(.snd, .warn.on) { padding: 0 0 9px 13px; }
+  .fig:not(.steps) figure { grid-column: span var(--w, 6); }
+  .fig:not(.steps) figure + figure { margin-top: 6vw; } .fig:not(.steps) figure + figure figcaption { margin-left: 0; }
+}
+
+/* ---------- twelve columns ---------- */
+@media (min-width: 1000px) {
+  :root { --row: 32px; --t-c: clamp(1.3125rem, 1.1rem + .28vw, 1.5rem); }
+  /* the rail: contents first, then whatever the page has to say for itself */
+  .top { position: absolute; z-index: 5; top: 20px; right: var(--gut); width: var(--rail); display: block; padding: 0; }
+  .top .right { display: block; } .top a, .top button { min-height: var(--row); padding: 0; width: fit-content; }
+  .top a { font-size: var(--t-c); } .top #clips { margin-top: 14px; }
+  .hero > div, .case-top .in > div { position: absolute; right: var(--gut); width: var(--rail); margin: 0; padding: 0; }
+  .hero > div { top: calc(20px + 6 * var(--row) + 14px + 24px); } .case-top .in > div { top: calc(20px + 7 * var(--row) + 14px + 28px); }
+
+  .hero { padding: 24px var(--gut) 22px; }
+  .name { width: calc((100% + var(--gap)) * .75 - var(--gap)); }
+  .reel { display: grid; grid-template-columns: minmax(0, 1fr) calc((100% + var(--gap)) / 4 - var(--gap)); column-gap: var(--gap); padding-inline: var(--gut); }
+  .reel .screen { grid-column: 1; margin-left: calc(-1 * var(--gut)); }
+  .reel:not(:has(.playing)) video { max-height: max(400px, calc(100svh - 22cqw - 66px)); object-fit: cover; }
+  .marks { grid-column: 1; columns: 3; column-gap: var(--gap); margin: 24px 0 0; }
+  .note { grid-column: 2; margin: 30px 0 0; line-height: 1.32; }
+  @media (max-width: 1199px) { .note { grid-column: 1; margin-top: 14px; } }
+
+  .band h2 { --measure: var(--nine); }
+  /* A: BabbleBlitz (and Soundplate alone). The picture runs off the left edge and the foot of the sheet, the words hold the rail at both ends */
+  .band { grid-template-rows: auto auto 1fr auto auto; }
+  .band video { grid-row: 2 / -1; margin-top: 22px; }
+  .band :is(.icons, .open) { grid-row: 2 / -1; }
+  :is(.babble, .soundplate) video { grid-column: 1 / 10; width: calc(100% + var(--gut)); margin-right: 0; } :is(.babble, .soundplate) h2 { grid-column: 1 / 10; }
+  :is(.babble, .soundplate) .txt > :is(p, .open) { grid-column: 10 / -1; } :is(.babble, .soundplate) .icons { grid-column: 1 / 10; margin-right: 0; padding-right: 0; }
+  .band p { grid-row: 2; padding-top: 16px; } .band p + p { grid-row: 4; padding-top: 14px; } .band .open { grid-row: 5; margin: 14px 0 16px; }      /* the sentence at the head of the picture, the prize and the link at its foot */
+  /* B: Wibblets (and Turtle's Rampage alone). Off the right edge and the foot, the words at the foot of the other side */
+  .wibblets, .turtle { grid-template-rows: auto 1fr repeat(3, auto); }
+  :is(.wibblets, .turtle) video { grid-column: 4 / -1; width: calc(100% + var(--gut)); margin-left: 0; } :is(.wibblets, .turtle) h2 { grid-column: 4 / -1; }
+  :is(.wibblets, .turtle) .txt > :is(p, .open) { grid-column: 1 / 4; }
+  :is(.wibblets, .turtle) p { grid-row: 3; } :is(.wibblets, .turtle) p + p { grid-row: 4; } :is(.wibblets, .turtle) .open { grid-row: 5; margin-bottom: 30px; }
+  .wibblets .icons { grid-column: 4 / -1; justify-self: start; margin-right: 0; padding: 9px 10px 0 0; }
+  .band.turtle .icons { grid-area: 2 / 1 / 3 / 4; align-self: end; justify-self: start; margin: 0; }
+  /* C: Soundplate and Turtle's Rampage lie side by side, half a page each, and lock into one another: one speaks above its picture, the other below. Seven rows shared by both */
+  .soundplate:has(+ .turtle), .soundplate + .turtle { grid-row: span 7; grid-template-rows: subgrid; }
+  .soundplate:has(+ .turtle) { grid-column: 1 / 7; margin-right: calc(var(--gap) / -2); padding-right: var(--gap); }
+  .soundplate + .turtle { grid-column: 7 / -1; margin-left: calc(var(--gap) / -2); padding-left: var(--gap); }
+  :is(.soundplate:has(+ .turtle), .soundplate + .turtle) h2 { --measure: var(--half); grid-column: 1 / -1; align-self: end; }
+  :is(.soundplate:has(+ .turtle), .soundplate + .turtle) .txt > :is(p, .open, .icons) { grid-column: 1 / -1; }
+  :is(.soundplate:has(+ .turtle), .soundplate + .turtle) p { max-width: 25em; }
+  .soundplate:has(+ .turtle) p { grid-row: 1; padding-top: 0; } .soundplate:has(+ .turtle) .open { grid-row: 2; margin: 10px 0 34px; }
+  .soundplate:has(+ .turtle) h2 { grid-row: 3; }
+  .soundplate:has(+ .turtle) video { grid-area: 4 / 1 / 8 / -1; width: calc(100% + var(--gut) + var(--gap)); margin-right: calc(-1 * var(--gap)); height: 0; min-height: calc(100% - 22px); aspect-ratio: auto; object-position: 42% 50%; }
+  .soundplate:has(+ .turtle) .icons { grid-row: 4 / 8; margin-right: calc(-1 * var(--gap)); padding-right: var(--gap); }
+  .soundplate + .turtle h2 { grid-row: 1 / 4; }
+  .soundplate + .turtle video { grid-area: 4 / 1 / 5 / -1; width: calc(100% + var(--gut) + var(--gap)); margin-left: calc(-1 * var(--gap)); }
+  .soundplate + .turtle p { grid-row: 5; } .soundplate + .turtle p + p { grid-row: 6; padding-top: 8px; } .soundplate + .turtle .open { grid-row: 7; }
+  .soundplate + .turtle .icons { grid-row: 7; justify-self: end; align-self: center; margin: 14px 0 30px; }
+
+  .band .open { font-size: clamp(1.15rem, 2.01vw - 1.2px, 2rem); text-wrap: balance; }      /* one line on the rail at any width */
+  .who { font-size: clamp(1.9rem, 3.12vw, 4rem); }
+  /* other work: the group's name over the first picture, then lines of 2, 4, 2, 3 pictures (eleven, then again). Big ones run off the paper, small ones hang inside it. Whoever is left alone gets a line and speaks from the side */
+  .more { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+  .more > * { grid-column: 1 / -1; } .more > header, .more > header + h3.group { grid-row: 1; align-self: baseline; } .more > header:has(+ h3:not([hidden])) { grid-column: 1 / 6; }
+  h3.group { margin: calc(var(--step) * 1.05) 0 20px; font-size: clamp(2rem, 3.5vw, 4.4rem); }
+  .more > header h2 { white-space: nowrap; }
+  .more > header + h3.group { grid-column: 6 / -1; margin: 0; }                 /* Games stands on the line of OTHER WORK, over the second picture */
+  .item, .item.wide { grid-column: span 3; margin: 0; padding: 0; }
+  .item:nth-child(11n+1) { grid-column: 1 / span 5; } .item:nth-child(11n+2) { grid-column: span 7; }
+  .item:nth-child(11n+3) { grid-column: 1 / span 3; }
+  .item:nth-child(11n+7) { grid-column: 1 / span 7; } .item:nth-child(11n+8) { grid-column: span 5; }
+  .item:is(:nth-child(11n+9), :nth-child(11n+10), :nth-child(11n+11)) { grid-column: span 4; }
+  .item:nth-child(11n+3):nth-last-child(3), .item:nth-child(11n+3):nth-last-child(3) ~ .item { grid-column: span 4; }
+  .item:nth-child(11n+3):nth-last-child(2), .item:nth-child(11n+9):nth-last-child(2) { grid-column: 1 / span 5; }
+  .item:nth-child(11n+3):nth-last-child(2) + .item, .item:nth-child(11n+9):nth-last-child(2) + .item { grid-column: span 7; }
+  .item .shot { margin-inline: 0; } .item .icons { right: 0; padding-right: 0; }
+  .item :is(.snd, .warn.on) { padding-right: 0; }
+  .item:is(:nth-child(11n+1), :nth-child(11n+7)) { margin-left: calc(-1 * var(--gut)); padding-left: var(--gut); }
+  .item:is(:nth-child(11n+1), :nth-child(11n+7)) .shot { margin-left: calc(-1 * var(--gut)); }
+  .item:nth-child(11n+8), .item:nth-child(11n+2) { margin-right: calc(-1 * var(--gut)); padding-right: var(--gut); }
+  .item:nth-child(11n+8) .shot, .item:nth-child(11n+2) .shot { margin-right: calc(-1 * var(--gut)); }
+  .item:is(:nth-child(11n+2), :nth-child(11n+8)) .icons { right: calc(-1 * var(--gut)); padding-right: var(--gut); } .item:is(:nth-child(11n+2), :nth-child(11n+8)) :is(.snd, .warn.on) { padding-right: var(--gut); }      /* the corner goes to the edge of the paper with its picture */
+  .item:is(:nth-child(11n+1), :nth-child(11n+3), :nth-child(11n+7), :nth-child(11n+9)):last-child { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: repeat(3, auto) 1fr; margin-left: calc(-1 * var(--gut)); padding-left: var(--gut); }
+  .item:is(:nth-child(11n+1), :nth-child(11n+3), :nth-child(11n+7), :nth-child(11n+9)):last-child .shot { grid-area: 1 / 1 / -1 / 9; margin-left: calc(-1 * var(--gut)); }
+  .item:is(:nth-child(11n+1), :nth-child(11n+3), :nth-child(11n+7), :nth-child(11n+9)):last-child > :not(.shot) { grid-column: 9 / -1; }
+  .item:is(:nth-child(11n+1), :nth-child(11n+3), :nth-child(11n+7), :nth-child(11n+9)):last-child .cap { padding-top: 0; }
+  .item:is(:nth-child(11n+1), :nth-child(11n+3), :nth-child(11n+7), :nth-child(11n+9)):last-child .icons { position: static; display: flex; padding: 0 0 12px; background: none; }
+  .item:is(:nth-child(11n+1), :nth-child(11n+3), :nth-child(11n+7), :nth-child(11n+9)):last-child .cap { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+
+  /* a project's page. Three lines hold everything: the paper's edge, column four, the rail */
+  .case-top .in { padding-top: 24px; }
+  .case-top h1, .next strong { --measure: var(--nine); }
+  .case-top .in > div { right: 0; width: calc((100% + var(--gap)) / 4 - var(--gap)); }
+  .stage .shot { margin-right: calc(var(--rail) + var(--gut) + var(--gap)); }
+  .stage .snd { padding: 9px 0 0 13px; }
+  /* Turtle's Rampage: the control follows the stones on the rail (hung on the words above it; browsers without anchors leave room for five lines) */
+  .turtle .stage, .turtle .stage .shot { position: static; }
+  .turtle .in > div { anchor-name: --words; }
+  .turtle .stage .snd { inset: calc(20px + 7 * var(--row) + 14px + 28px + 5 * 1.16 * clamp(1.5rem, 1.25rem + .7vw, 2.05rem) + 56px) auto auto calc(100% - var(--gut) - var(--rail)); margin-top: 12px; padding: 0; min-height: 40px; text-align: left; }
+  .turtle .stage .snd:focus-visible { outline-offset: 2px; }
+  @supports (top: anchor(--words bottom)) { .turtle .stage .snd { top: anchor(--words bottom); } }
+  main > article { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding: 0 var(--gut); }
+  article > * { grid-column: 1 / -1; }
+  .case-top { margin: 0 calc(-1 * var(--gut)); padding-bottom: 0; }
+  .stage-note { grid-column: 10 / -1; grid-row: 2; padding: 38px 0 0; }
+  .play { grid-column: 10 / -1; grid-row: 3; padding: 14px 0 0; flex-direction: column; align-self: start; }
+  @media (min-width: 1200px) { .case-top, .stage-note { grid-row: 1; } .stage-note { align-self: end; padding: 0; margin-bottom: -.3em; line-height: 1.32; z-index: 1; } .play { grid-row: 2; padding-top: 32px; } }      /* the note about the picture stands at the picture's foot */
+  .facts { grid-column: 1 / 10; grid-row: 2 / span 2; grid-template-columns: subgrid; padding: 34px 0 0; gap: 11px var(--gap); }
+  .facts div { grid-column: 1 / -1; grid-template-columns: subgrid; gap: 0 var(--gap); }
+  .facts dt { grid-column: 1 / 4; } .facts dd { grid-column: 4 / -1; font-size: 1.5rem; }
+  .sec { display: grid; grid-template-columns: subgrid; gap: 0 var(--gap); padding-inline: 0; align-items: baseline; }
+  .sec h2 { grid-column: 1 / 4; text-align: right; margin: 0; text-wrap: balance; }
+  .sec .body { grid-column: 4 / 10; }
+  .sec .body:has(> p:nth-child(4)) { grid-column: 4 / -1; columns: 2; column-gap: var(--gap); }                 /* two columns only when there is enough to fill them */
+  .sec .body:has(> blockquote:only-child) { grid-column: 4 / -1; }
+  .sec .body > * { break-inside: avoid; }
+  .sec .body p { margin-top: 0; }
+  .sec .body > p + p { margin-top: 1em; }
+  .sec blockquote { column-span: all; } .sec .body > p + blockquote { margin-top: 34px; } .sec .body > blockquote + p { margin-top: 22px; }
+  .fig { grid-template-columns: subgrid; }
+  .fig:not(.steps) figure:first-child { margin-left: calc(-1 * var(--gut)); } .fig:not(.steps) figure:last-child { margin-right: calc(-1 * var(--gut)); }
+  .fig:not(.steps) figure:nth-child(2) { margin-top: 7vw; }
+  .fig figcaption { margin-right: 0; } .fig:not(.steps) figure:nth-child(2) figcaption { margin-left: 0; }
+  .steps { padding-inline: 0; }
+  .steps figure:nth-child(2) { margin-top: 3vw; } .steps figure:nth-child(3) { margin-top: 6vw; } .steps figure:nth-child(4) { margin-top: 9vw; }
+  .next { padding-block: 40px 52px; }
+
+  .about.kb-on > h2 { padding: 40px var(--gut) 0 var(--gap); } .about.kb-on > .words { padding-inline: var(--gap) var(--gut); }
+  /* the last page keeps the plan of the first: his capitals at the width of the pictures, the small print on the rail */
+  body > footer { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr; gap: 26px var(--gap); padding-block: calc(var(--sheet) * 1.1); }
+  body > footer > a { margin: 0; align-self: start; justify-self: start; white-space: nowrap; }
+  body > footer > a[href^="mailto"] { grid-area: 1 / 1 / 2 / 10; margin: 0 0 0 -.031em; font-size: calc(var(--nine) / 3.306); }
+  body > footer > a[href*="linkedin"] { grid-area: 2 / 1 / 3 / 4; } body > footer > a[href*="itch.io"] { grid-area: 2 / 4 / 3 / 10; }
+  body > footer p { grid-area: 1 / 10 / -1 / -1; margin: 0; }
+  body:not(:has(.hero)) > footer > a[href^="mailto"] { font-size: calc((100cqw + var(--gap)) * 5 / 12 / 3.306 - var(--gap) / 3.306); }         /* inside a project the next title stays the largest thing */
+  body:not(:has(.hero)) > footer p { grid-column-start: 7; }
+}
+
+
+/* a title that is on both pages travels from one to the other: the sheet is taken out of the programme and opened */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  :is(.band, .next).babble :is(h2, strong), .case-top.babble h1 { view-transition-name: babble; }
+  :is(.band, .next).wibblets :is(h2, strong), .case-top.wibblets h1 { view-transition-name: wibblets; }
+  :is(.band, .next).soundplate :is(h2, strong), .case-top.soundplate h1 { view-transition-name: soundplate; }
+  :is(.band, .next).turtle :is(h2, strong), .case-top.turtle h1 { view-transition-name: turtle; }
+  ::view-transition-group(*) { animation-duration: .38s; animation-timing-function: cubic-bezier(.3, .8, .3, 1); }
+}

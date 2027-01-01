@@ -1,0 +1,226 @@
+/* SIGNATURE
+   Arthur Block: the name, nothing else. Arthur Hand: names, headings, bold, things you press. Inter: everything you read.
+   One line (the end of the first third) runs down the whole site: what a thing is called sits left of it, the thing itself starts on it.
+   Only a signature crosses that line: Arthur's name, the names of the four projects, "Other work" after them, and his own words in a quote. */
+@font-face { font-family: "Site"; src: url("fonts/inter.woff2") format("woff2"); font-weight: 100 549; font-display: swap; }
+@font-face { font-family: "Site"; src: url("fonts/arthur-hand.woff2") format("woff2"); font-weight: 550 900; font-display: swap; size-adjust: 113%; }
+@font-face { font-family: "Arthur Hand"; src: url("fonts/arthur-hand.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Arthur Block"; src: url("fonts/arthur-block.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+:root {
+  --page: #fff; --line: #d3d7e4;
+  --hand: "Arthur Hand", "Site", system-ui, sans-serif;
+  --gap: clamp(20px, 2.4vw, 40px);
+  --third: calc((100% - 2 * var(--gap)) / 3);                                             /* first column inside the margins */
+  --bleed: calc((100% - 2 * var(--gut) - 2 * var(--gap)) / 3 + var(--gut) + var(--gap));  /* the same line, measured from the edge of the window */
+  --t-s: 1rem; --t-m: 1.125rem; --t-l: clamp(1.25rem, 1.05rem + .75vw, 1.75rem);
+  --h-s: 1.3125rem; --h-m: clamp(1.75rem, 1.5rem + .8vw, 2.5rem); --h-l: clamp(2.375rem, .6rem + 3.65vw, 4.75rem); --h-xl: clamp(3.25rem, 1.4rem + 5.1vw, 7rem);      /* the hand: 21, 34, 56, 88 on a laptop; section titles of a project page are 41 */
+  --pen: 800;      /* weight of the hand at rest; it presses harder under the pointer */
+}
+body { font-family: "Site", system-ui, sans-serif; line-height: 1.55; }
+::selection { background: var(--ground, var(--ink)); color: var(--on, #fff); }
+.todo { display: none !important; } .sec:has(.todo):not(:has(p, blockquote, figure, ul)) { display: none; }   /* unanswered notes, hidden in the trials */
+
+.who, h2.big, h3.group, .band h2, .item h4, .case-top h1, .sec h2, .next strong, .facts dt, .cv dt, .top .home, .play, .kb-on .kb-big, .go { font-family: var(--hand); font-stretch: 100%; letter-spacing: 0; font-weight: var(--pen); }
+
+/* ---- signatures: a project's name, written from margin to margin. --ink-w is the width of the drawn name and --lead where its first stroke starts, both in ems at weight 900 ---- */
+.babble { --ground: #982529; --on: #fbeedd; --ink-w: 5.61; --lead: .031em; }
+.wibblets { --ink-w: 4.073; --lead: -.031em; }
+.soundplate { --ink-w: 5.653; --lead: .015em; }
+.turtle { --ink-w: 8.647; --lead: -.046em; }
+.band, .case-top .in, .next, .more > header { container-type: inline-size; }
+.band h2, .case-top h1, .next strong { font-size: calc(var(--measure) / var(--ink-w) * .998); text-indent: calc(var(--lead) * -1); white-space: nowrap; overflow-wrap: normal; font-weight: 900; line-height: .74; padding-top: .11em; margin: 0; position: relative; }      /* line-height .74 ends the box just under the baseline, so the name stands on whatever comes next and only its tails hang over */
+.case-top h1, .next strong { --measure: 100cqw; } .band h2 { --measure: (100cqw - 2 * var(--gut)); }
+.case-top.wibblets h1, .next.wibblets strong { margin-right: -.05em; }      /* room for the side of the last letter */
+.turtle :is(h1, h2) { padding-bottom: .2em; }      /* dark letters, and a clip that turns black: here the tails stay clear of it */
+.band h2, .next strong { font-weight: 700; letter-spacing: .007em; transition: font-weight .22s, letter-spacing .22s; }      /* the lighter pen is a little narrower; the spacing makes up for it, so the ends stay on the margins */
+.band:hover h2, .next:hover strong { font-weight: 900; letter-spacing: 0; }
+/* the name and its picture travel from the home page to the project page and back, and from "Next project" to the top of the next page */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+::view-transition-group(*) { animation-duration: .45s; animation-timing-function: cubic-bezier(.3, .8, .2, 1); }
+:is(.band.babble h2, .case-top.babble h1, .next.babble:is(:hover, :focus) strong) { view-transition-name: name-babble; } :is(.band.babble video, .case-top.babble .shot) { view-transition-name: clip-babble; }
+:is(.band.wibblets h2, .case-top.wibblets h1, .next.wibblets:is(:hover, :focus) strong) { view-transition-name: name-wibblets; } :is(.band.wibblets video, .case-top.wibblets .shot) { view-transition-name: clip-wibblets; }
+:is(.band.soundplate h2, .case-top.soundplate h1, .next.soundplate:is(:hover, :focus) strong) { view-transition-name: name-soundplate; } :is(.band.soundplate video, .case-top.soundplate .shot) { view-transition-name: clip-soundplate; }
+:is(.band.turtle h2, .case-top.turtle h1, .next.turtle:is(:hover, :focus) strong) { view-transition-name: name-turtle; } :is(.band.turtle video, .case-top.turtle .shot) { view-transition-name: clip-turtle; }
+
+/* ---- header ---- */
+.top { display: grid; grid-template-columns: var(--third) minmax(0, 1fr); gap: 0 var(--gap); align-items: baseline; padding: 16px var(--gut); font-weight: 450; }
+.top .home { font-size: 1.375rem; line-height: 1.2; justify-self: start; }
+.top .right { margin: 0; gap: 0 clamp(18px, 2.2vw, 32px); }
+.top a, .top button { padding: 10px 0; font-weight: inherit; }
+.top .home { font-weight: var(--pen); }
+.top #clips { margin-left: auto; }
+.top .right a:hover, .top button:hover { text-decoration-thickness: .1em; text-underline-offset: .3em; }
+
+/* ---- hero: the name from edge to edge, then the line ---- */
+.hero { grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 2vw, 34px); padding: 8px var(--gut) clamp(28px, 2.4vw, 40px); }
+.name { width: 100%; max-width: calc((100svh - 410px) * 1800 / 548); min-width: min(100%, 780px); }
+.name span { font-family: "Arthur Block"; font-weight: 400; font-stretch: 100%; font-size: 17cqw; line-height: .87; letter-spacing: 0; }
+.hero > div { display: grid; grid-template-columns: var(--third) minmax(0, 1fr); column-gap: var(--gap); grid-template-rows: auto 1fr; }
+.who { grid-row: 1 / span 2; font-size: var(--h-l); line-height: 1; max-width: 7em; }
+.line { margin: 0; color: var(--ink); font-size: var(--t-l); line-height: 1.4; max-width: 46ch; }
+.hero .roles { margin-top: clamp(14px, 1.3vw, 20px); }
+.hero .roles ul { display: flex; flex-wrap: wrap; gap: 6px clamp(20px, 7.2vw - 52px, 64px); }
+.roles .say { margin-top: 6px; }
+
+/* ---- reel ---- */
+.reel { display: grid; grid-template-columns: var(--third) minmax(0, 1fr); gap: 20px var(--gap); padding-bottom: clamp(72px, 8vw, 136px); }
+.reel .screen { grid-column: 1 / -1; }
+.go { inset: -1px 0 0 -1px; background: none; padding: 0; gap: 0; align-items: flex-start; font-size: clamp(1.625rem, 2.1vw, 2.5rem); line-height: 1.1; --disc: clamp(60px, 4.2vw, 80px); }      /* a tab at the top left, ending on the line: on the first screen even when the reel is not */
+.go svg { width: calc(var(--gap) + var(--disc)); height: calc(var(--disc) + 28px); padding: 14px var(--gap) 14px 0; margin-right: -1px; background: var(--page); }
+.go span { width: calc(var(--third) - var(--gap) - var(--disc)); min-width: max-content; height: calc(var(--disc) + 28px); padding-right: 24px; background: var(--page); color: var(--ink); display: flex; flex-direction: column; justify-content: center; }
+.go small { font-family: "Site"; font-weight: 400; line-height: 1.3; }
+.go :is(svg, span), .go circle, .go path { transition: background .14s, color .14s, fill .14s; }
+.go circle { fill: var(--ink); } .go path { fill: #fff; }
+.go:hover :is(svg, span) { background: var(--ink); color: #fff; } .go:hover svg { padding-left: 14px; padding-right: calc(var(--gap) - 14px); }
+.go:hover circle { fill: #fff; } .go:hover path { fill: var(--ink); }
+.marks { grid-column: 2; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: 0 12px; }
+.marks button { text-align: left; white-space: nowrap; font-weight: 650; }
+.note { grid-column: 1; grid-row: 2; margin: 0; padding-top: 6px; max-width: 32ch; }
+
+/* ---- the four projects ---- */
+.band { grid-template: auto auto auto auto 1fr / var(--bleed) minmax(0, 1fr); }
+.band .txt { grid-area: 1 / 1 / -1 / -1; z-index: 1; display: grid; grid-template: subgrid / subgrid; gap: 0; padding: 0; }
+.band h2 { grid-area: 1 / 1 / 2 / -1; margin: clamp(28px, 3vw, 52px) var(--gut) 0; } .band.wibblets h2 { margin-right: calc(var(--gut) - .05em); }
+.band video { grid-area: 2 / 2 / -1 / 3; }
+.band .txt > :not(h2) { grid-column: 1; margin: 0 var(--gap) 0 var(--gut); }
+.band .txt > p { grid-row: 2; font-size: clamp(1.25rem, .72rem + 1.15vw, 2.25rem); line-height: 1.4; max-width: 30ch; text-wrap: balance; padding-top: clamp(26px, 2.6vw, 44px); }
+.band .txt > p + p { grid-row: 3; padding-top: 14px; max-width: none; }
+.band strong { display: block; font-size: 1em; line-height: 1.3; font-weight: 700; text-wrap: balance; }
+.band .txt > .icons { grid-row: 4; padding-top: clamp(18px, 1.8vw, 28px); margin-left: calc(var(--gut) - 2px); }
+.band .icons img { width: 44px; height: 44px; }
+.band .txt > .open { grid-row: 5; align-self: end; margin: 32px 0 0; padding: 0 var(--gap) 0 var(--gut); min-height: 72px; display: flex; align-items: center; background: var(--on); color: var(--ground); font-size: clamp(1.625rem, 2.1vw, 2.5rem); line-height: 1.1; font-weight: 700; text-decoration: none; }      /* the same tab as on the reel: from the edge to the line */
+.band:hover .open { text-decoration: underline; text-decoration-thickness: .08em; }
+
+/* ---- other work ---- */
+.more { padding-block: clamp(80px, 9vw, 152px) clamp(72px, 8vw, 136px); }
+.more > header { display: block; margin-bottom: 0; }
+.more > header h2 { font-size: calc(100cqw / 5.288 * .998); line-height: .74; padding-top: .11em; text-indent: -.016em; white-space: nowrap; font-weight: 900; }      /* as wide as the names of the projects */
+main:has(> .sorted) .more > header h2 { font-size: var(--h-xl); line-height: .95; padding: 0; text-indent: 0; white-space: normal; margin-bottom: clamp(28px, 3vw, 48px); font-weight: var(--pen); }      /* sorted by a skill, the script writes other words here: back to a plain section title */
+.more > header + h3.group { margin-top: 28px; }
+h2.big { font-size: var(--h-xl); line-height: .95; }
+h3.group { font-size: var(--h-l); line-height: 1; border: 0; padding: 0; margin: clamp(80px, 9.4vw, 160px) 0 clamp(24px, 2.8vw, 48px); }
+.grid { gap: clamp(40px, 4.4vw, 72px) var(--gap); }
+.item .cap { align-items: flex-start; gap: 12px; margin-top: 14px; }
+.item h4 { font-size: 1.4375rem; line-height: 32px; }
+.item .icons { gap: 4px; } .item .icons img { width: 32px; height: 32px; }
+.item p { margin-top: 8px; font-size: 1.0625rem; }
+.item .by { font-size: var(--t-s); }
+.item p > a { font-weight: 700; display: inline-block; }
+
+/* ---- about ---- */
+.cv dt, .facts dt { color: inherit; font-size: clamp(1.3125rem, 1rem + .4vw, 1.5rem); line-height: 1.3; }
+.about { grid-template-columns: var(--third) minmax(0, 1fr); border: 0; }
+
+/* ---- foot ---- */
+footer { display: grid; grid-template-columns: var(--third) minmax(0, 1fr); gap: 0 var(--gap); padding-block: clamp(48px, 5vw, 88px); }
+body > footer a { grid-column: 1; place-self: baseline start; font-family: var(--hand); font-size: var(--h-l); line-height: 1.1; padding: 5px 0; font-weight: var(--pen); text-decoration-thickness: .06em; }
+body > footer p { grid-column: 2; grid-row: 1 / span 4; align-self: baseline; margin: 0; max-width: 72ch; font-weight: 400; }
+
+/* ---- project page: opens like the home page. Name, then left of the line and right of it ---- */
+body:has(.case-top.babble) { --ground: #982529; --on: #fbeedd; }
+body:has(.case-top.wibblets) { --ground: #45c83a; --on: #0d2411; }
+body:has(.case-top.soundplate) { --ground: #4a3f9c; --on: #f1efff; }
+body:has(.case-top.turtle) { --ground: #25b7de; --on: #0a1f33; }
+body:has(.case-top) .top { background: var(--ground); color: var(--on); }
+.case-top { margin-top: -1px; } .stage::after { bottom: -1px; }      /* no hairline of page between the header and the colour */
+.case-top .in { grid-template-columns: var(--third) minmax(0, 1fr); gap: 0 var(--gap); align-items: start; padding-block: clamp(10px, 1.2vw, 22px) 0; position: relative; z-index: 2; }
+.case-top .in > div { grid-area: 1 / 2; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.case-top .in > div > p { order: -1; }
+.case-top h1 { grid-area: 2 / 1 / 3 / -1; margin-top: clamp(18px, 1.7vw, 32px); font-size: min(calc(100cqw / var(--ink-w) * .998), 46svh); }      /* he signs under the summary, on the edge of the picture */
+.case-top .in p { font-size: var(--t-l); line-height: 1.4; font-weight: 400; margin: 0; max-width: 75ch; }
+.case-top .icons img { width: 44px; height: 44px; }
+.shot { background: var(--ground, var(--line)); }      /* until a clip has loaded: the colour of its project, never a dark block */
+.snd, .warn.on { right: 0; bottom: 0; min-height: 48px; padding: 10px 20px; }
+.snd:hover, .warn.on:hover { background: #fff; color: var(--ink); }
+.stage-note { padding-top: 12px; }
+
+.facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding-block: clamp(40px, 4.4vw, 72px) clamp(16px, 1.6vw, 28px); }
+.facts div { order: 2; display: grid; grid-template-columns: var(--third) minmax(0, 1fr); gap: 0 var(--gap); align-items: baseline; padding: 5px 0; }
+.facts dd { font-weight: 400; margin: 0; line-height: 1.5; max-width: 68ch; }
+.facts :is(.job, .won) { order: 1; padding: 4px 0; } .facts :is(.job, .won) :is(dt, dd) { font-family: var(--hand); font-size: clamp(1.5rem, 1.1rem + .6vw, 2rem); line-height: 1.25; font-weight: var(--pen); text-wrap: balance; }      /* what he did and what it won come first, in his hand */
+.facts > div:not(.job, .won) { translate: 0 clamp(12px, 1.2vw, 20px); }
+.play { padding: 8px var(--gut) 20px var(--bleed); font-size: var(--h-s); }
+.sec { grid-template-columns: var(--third) minmax(0, 1fr); align-items: baseline; padding-block: clamp(36px, 4vw, 64px); }
+.sec h2 { font-size: clamp(2.25rem, 3.2vw, 4rem); line-height: 1; max-width: 11em; text-wrap: balance; }
+.sec .body { max-width: 66ch; }
+.sec.did { background: var(--ground); color: var(--on); padding-block: clamp(48px, 5.6vw, 104px); margin-block: clamp(36px, 4vw, 64px); }      /* the part he did himself, on the colour of the project, like the top of the page */
+.sec.did .body { font-size: clamp(1.1875rem, .9rem + .7vw, 1.625rem); line-height: 1.5; } .sec.did cite { color: inherit; }
+/* his own words come back at the size of a signature: from the left margin, across the line, with the source on the line */
+.sec:has(blockquote) .body { display: contents; } .sec:has(blockquote) .body > * { grid-column: 2; max-width: 66ch; margin: 0; }
+.sec .body > blockquote { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; border: 0; padding: 0; font-family: var(--hand); font-weight: 700; max-width: none; }
+.sec .body > blockquote:only-child { margin-top: clamp(4px, .8vw, 14px); }
+.sec .body > blockquote:not(:only-child) { margin-block: clamp(18px, 2.4vw, 44px); }
+.sec blockquote p { grid-column: 1 / -1; font-size: var(--h-l); line-height: 1.14; max-width: 21em; text-indent: -.36em; text-wrap: pretty; }
+.sec blockquote cite { grid-column: 2; font-family: "Site"; font-weight: 400; margin-top: clamp(14px, 1.4vw, 24px); }
+.fig { grid-template-columns: var(--third) minmax(0, 1fr); gap: clamp(28px, 3vw, 52px) var(--gap); padding-block: clamp(24px, 2.8vw, 48px); }      /* the picture starts on the line, what it shows is said left of it */
+.fig figure { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; }
+.fig figure > :is(img, .shot) { grid-column: 2; }
+.fig figcaption { grid-area: 1 / 1; margin: 0; max-width: 34ch; }
+.fig img:is([src*="gloss"], [src*="device"]) { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 0; } .fig img[src*="device"] { object-position: 50% 100%; }
+.fig figure[style="--w:12"] { display: block; } .fig figure[style="--w:12"] figcaption { margin-top: 12px; max-width: 60ch; }
+.fig.steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } .fig.steps figure { display: block; grid-column: auto; } .fig.steps figcaption { margin-top: 12px; }
+.next { display: block; padding-block: clamp(36px, 3.4vw, 60px) clamp(52px, 5.4vw, 92px); margin-top: clamp(64px, 7vw, 120px); font-size: var(--t-l); line-height: 1.4; }
+article:not(:has(> .did ~ :not(.sec), > .did ~ .sec :is(p, blockquote, figure, ul))) > .did { margin-bottom: 0; } article:has(> .did):not(:has(> .did ~ :not(.sec), > .did ~ .sec :is(p, blockquote, figure, ul))) + .next { margin-top: 0; }      /* when it is the last section, it stands on the next project, as the projects do at home */
+.next strong { margin-top: clamp(20px, 2vw, 32px); }
+.next:hover strong { text-decoration: none; }
+
+main#lost > .plain { font-family: "Site", system-ui, sans-serif; }
+.buddy-say, .buddy-back, .buddy-fan span { font-family: "Site", system-ui, sans-serif; }
+
+/* ---- little Arthur's keyboard: a fifth picture on the same line ---- */
+@media (min-width: 1101px) {
+  main > .about.kb-on { grid-template-columns: var(--bleed) minmax(0, 1fr); }
+  .about.kb-on > h2 { grid-area: 1 / 1; padding: clamp(48px, 5vw, 88px) var(--gap) 0 var(--gut); }
+  .about.kb-on > .words { grid-area: 2 / 1; padding: clamp(20px, 2vw, 32px) var(--gap) clamp(48px, 5vw, 88px) var(--gut); }
+  .about.kb-on > .kb { grid-area: 1 / 2 / span 2; }
+  .about.kb-on .kb-bar { padding-inline: var(--gap) var(--gut); }
+  .kb-on .cv { gap: clamp(20px, 1.8vw, 30px); margin-top: 0 !important; font-size: clamp(1.0625rem, .8rem + .4vw, 1.25rem); line-height: 1.5; }
+  .kb-on .cv div { display: block; }
+}
+.kb-on .kb-big { font-size: 1.625rem; } .kb .kb-bar { background: var(--kb, #d5dbea); } .kb-on .kb-small { font-weight: 400; }
+
+@media (min-width: 901px) {
+  /* the first ones of a group are laid out like the projects: name, stones and words left of the line, picture right of it. The rest follow in threes. (Not while the page is sorted by a skill.) */
+  .group + .grid > :is(#ilha, #unthinkablow, #concinnity, #ecologies, #robotaxi) { grid-column: 1 / -1; display: grid; grid-template: auto auto auto 1fr / var(--third) minmax(0, 1fr); gap: 0 var(--gap); }
+  .group + .grid > :is(#ilha, #unthinkablow, #concinnity, #ecologies, #robotaxi) { .shot { grid-area: 1 / 2 / -1 / 3; } .cap { display: block; margin: 0; } h4 { font-size: var(--h-m); line-height: 1.05; } .icons { gap: 5px; margin: 14px 0 6px -2px; } .icons img { width: 40px; height: 40px; } p { font-size: var(--t-m); } .by { font-size: var(--t-s); } }
+}
+@media (min-width: 1720px) {
+  .hero { padding-block: 0 26px; gap: 24px; } .hero .roles { display: flex; align-items: center; gap: 0 48px; } .hero .roles .say { margin: 0; }      /* everything one line shorter, so that a row of the reel is on the first screen */
+}
+@media (min-width: 1500px) {      /* a whole project on one screen, cropped where nothing is lost */
+  .band:is(.babble, .soundplate) video { aspect-ratio: 2 / 1; } .band.wibblets video { aspect-ratio: 1.85; object-position: 50% 0; }
+  .band:is(.wibblets, .soundplate) { grid-template-rows: auto 1fr auto auto auto; } .band:is(.wibblets, .soundplate) .txt > p { font-size: clamp(2rem, 2.1vw, 2.5rem); line-height: 1.3; align-self: end; }      /* no prize to tell: the summary is larger and stands on the tab with its stones */
+  .band .icons { gap: 10px; } .band .icons img { width: 56px; height: 56px; } .band .txt > .open { min-height: 88px; }
+}
+@media (min-width: 901px) and (max-width: 1080px) { .hero .roles ul { display: grid; grid-template-columns: max-content max-content; gap: 6px 40px; } }
+@media (max-width: 900px) {
+  .top, .reel, .hero > div, .sec, .about, body > footer, .fig { grid-template-columns: minmax(0, 1fr); }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; }
+  .top .right { display: contents; } .top .right a { order: 3; } .top::after { content: ""; order: 2; flex: 0 0 100%; }      /* name and the two switches, then the four places to go */
+  .who { grid-row: auto; margin-bottom: 14px; }
+  .marks, .note, body > footer p { grid-column: 1; } .note { grid-row: auto; padding: 0; } body > footer p { grid-row: auto; margin-top: 28px; }
+  .marks { grid-template-columns: repeat(auto-fill, minmax(10.25rem, 1fr)); } .marks button { min-height: 44px; }
+  .band { grid-template: repeat(6, auto) / minmax(0, 1fr); } .band video { grid-area: 2 / 1; } .band .txt { order: 0; }
+  .band .txt > p { grid-row: 3; padding-top: 24px; } .band .txt > p + p { grid-row: 4; } .band .txt > .icons { grid-row: 5; } .band .txt > .open { grid-row: 6; min-height: 64px; margin-top: 28px; }
+  .case-top .in > div { grid-column: 1 / -1; }
+  .play { padding-left: var(--gut); }
+  .sec { gap: 14px; } .sec .body > blockquote, .sec blockquote p, .sec blockquote cite, .sec:has(blockquote) .body > * { grid-column: 1; } .sec blockquote p { text-indent: 0; }
+  .fig figure > :is(img, .shot), .fig figcaption { grid-area: auto; grid-column: 1; } .fig figcaption { margin-top: 10px; max-width: 60ch; }
+  .fig.steps { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .top { gap: 0 14px; padding-block: 8px 4px; }
+  .top .home { font-size: 1.1875rem; } .top a, .top button { min-height: 44px; display: flex; align-items: center; }
+  .hero .roles ul { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+  .turtle { --ink-w: 4.647; --lead: .046em; } .turtle :is(h1, h2), .turtle strong { white-space: normal; line-height: .9; padding: 0 0 .1em; margin-left: calc(var(--start, 0px) - .046em); text-indent: .092em; } .band.turtle h2 { --start: var(--gut); }      /* two words, two lines, as wide as the longer one */
+  .cv div { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 16px; } .facts div { grid-template-columns: 5.875rem minmax(0, 1fr); gap: 0 12px; }
+  .facts :is(.job, .won) :is(dt, dd) { font-size: 1.3125rem; text-wrap: pretty; } .facts :is(.job, .won) { padding: 6px 0; }
+  .marks { display: flex; flex-wrap: wrap; gap: 0 22px; }
+  .play a { padding: 6px 0; }
+  .go { font-size: 1.375rem; } .go svg { width: 60px; height: 64px; padding: 8px 12px 8px 0; } .go:hover svg { padding: 8px 4px 8px 8px; } .go span { width: auto; height: 64px; padding-right: 18px; }
+}
+@media (max-width: 389px) { .top { gap: 0 10px; } .top .home { font-size: 1.125rem; } }
+@media (max-width: 380px) { .hero .roles ul { grid-template-columns: auto auto; gap: 6px 8px; } .roles button { gap: 8px; min-height: 44px; } .roles button img { width: 36px; height: 36px; } }      /* the narrowest phones: still two rows for the stones */
+@media (max-width: 370px) { .top .home { flex: 0 0 100%; } .top #clips { margin-left: 0; } .top button:last-child { margin: 0 auto 0 10px; } }
+@media (max-width: 340px) { .hero .roles ul { grid-template-columns: 1fr; } }

@@ -1,0 +1,41 @@
+/* The little Arthur. Everything hangs from .buddy, a point with no size: the spot his feet (or seat, or hands) touch. */
+/* a strip as wide as the page that cuts him at its sides, so he can never make the page scroll sideways */
+.buddy-layer { position: absolute; left: 0; top: 0; width: 100%; height: 1px; overflow-x: clip; overflow-y: visible; pointer-events: none; }
+.buddy { position: fixed; z-index: 9; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.buddy[hidden] { display: none; }
+.buddy.held { z-index: 30; }
+.buddy > * { position: absolute; }
+.buddy-pic { background-repeat: no-repeat; image-rendering: pixelated; }
+.buddy-fx { image-rendering: pixelated; max-width: none; }
+
+/* the button is his outline, cut out frame by frame, so the page around him stays clickable */
+.buddy-hit { display: block; margin: 0; padding: 0; border: 0; background: none; pointer-events: auto; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.buddy.held .buddy-hit { cursor: grabbing; }
+.buddy-hit:focus-visible { outline: 0; }
+.buddy-ring { display: none; border: 3px solid #13152b; outline: 3px solid #fff; }
+.buddy-hit:focus-visible ~ .buddy-ring { display: block; }
+
+/* speech: square, two-pixel line, a stepped tail like an old game */
+.buddy-say { width: max-content; max-width: 236px; padding: 9px 13px 10px; background: #fff; color: #13152b; border: 2px solid #13152b; font-size: 16px; line-height: 1.32; font-weight: 600; text-wrap: balance; }
+.buddy-say[hidden], .buddy-tail[hidden] { display: none; }
+.buddy-tail { width: 16px; height: 14px; shape-rendering: crispEdges; }
+
+.buddy-back:hover { text-decoration: underline; text-underline-offset: .18em; }
+
+/* shown for a few seconds after he leaves; the switch in the top menu stays */
+.buddy-back { position: fixed; z-index: 9; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 12px; padding: 0 16px 0 0; background: #fff; color: #13152b; border: 2px solid #13152b; font-size: 16px; font-weight: 650; }
+.buddy-back span { width: 56px; height: 56px; background-size: 224px 168px; image-rendering: pixelated; }
+
+/* the stones he offers when he is pressed: the menu from Wibblets. Open and close follow its Out Back and In Back */
+.buddy-fan { position: fixed; z-index: 12; width: 0; height: 0; pointer-events: none; }
+.buddy-fan button { position: absolute; left: -52px; top: -27px; width: 104px; padding: 0; border: 0; background: none; display: grid; justify-items: center; gap: 4px; opacity: 0; transform: scale(.4); transition: transform .3s cubic-bezier(.36, 0, .66, -.56), opacity .2s .08s; -webkit-tap-highlight-color: transparent; }
+.buddy-fan.open button { opacity: 1; transform: translate(var(--x), var(--y)); transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), opacity .2s; }
+.buddy-fan.live button { pointer-events: auto; }      /* only once they have left his chest: the tap that opened them must not pick one */
+.buddy-fan img { width: 52px; height: 52px; border-radius: 50%; transition: transform .12s; }
+.buddy-fan span { background: #fff; color: #13152b; border: 2px solid #13152b; padding: 1px 7px 2px; font-size: 14px; line-height: 1.25; font-weight: 650; white-space: nowrap; }
+.buddy-fan button:hover img { transform: scale(1.1); }
+.buddy-fan [aria-pressed="true"] img { outline: 4px solid #13152b; outline-offset: 2px; box-shadow: 0 0 0 2px #fff, 0 0 0 9px #fff; }
+.buddy-fan [aria-pressed="true"] span { background: #13152b; color: #fff; margin-top: 5px; }
+.buddy-fan button:focus-visible { outline: 0; }
+.buddy-fan button:focus-visible span { outline: 3px solid #13152b; outline-offset: 2px; box-shadow: 0 0 0 2px #fff, 0 0 0 7px #fff; }
+@media (prefers-reduced-motion: reduce) { .buddy-fan button, .buddy-fan.open button, .buddy-fan img { transition: none; } }

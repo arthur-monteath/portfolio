@@ -1,0 +1,16 @@
+window.VERSIONS = [
+  { k: "airy-stack", n: 3, dir: "v/airy-stack", name: "Airy, stacked", menu: "Airy, stacked: your picks", say: "Your three-line opening, the reel from margin to margin, and the four projects as low sheets that touch, so the next one always shows.", type: "As Airy" },
+  { k: "airy", n: 4, dir: "v/airy", name: "Airy", menu: "Airy: your sketch, whole site", say: "Your sketch, carried through the whole site. A name low on the left with room above it, words and skills in rows on the right, the picture underneath.", type: "As Clean, with every name at one size" },
+  { k: "airy-3", dir: "v/airy-3", name: "Airy, three lines", say: "The same site with your sentence broken into three lines.", type: "As Airy" },
+  { k: "clean", n: 2, dir: "v/clean", name: "Clean", menu: "Clean: poke at + games, toys, music", say: "Your sentence leads, and one plain line says what the things are. Each project fills one calm coloured screen.", type: "Your caps for the big names only. Your hand for headings, buttons and bold. Inter for reading." },
+  { k: "clean-sentence", dir: "v/clean-sentence", name: "Clean, sentence only", say: "The same pages. The opening is your name, your sentence and the four skills, nothing else.", type: "As Clean" },
+  { k: "clean-role", dir: "v/clean-role", name: "Clean, with the role", say: "The same pages. Your sentence leads and Creative Technologist stands small at the right.", type: "As Clean" },
+  { k: "clean-1", dir: "v/clean-1", name: "Clean, first round", say: "The first clean version, with the old opening.", type: "As Clean" },
+  { k: "now", dir: "site", name: "Now", menu: "Before the new fonts", say: "The site as it is today.", type: "Mona Sans everywhere" },
+  { k: "signature", dir: "v/signature", name: "Signature", say: "A quiet white page, signed. Project names cross it from margin to margin in your handwriting, and everything else hangs from one line.", type: "Your caps for the big name only. Your hand for headings, buttons and bold. Inter for reading." },
+  { k: "poster", dir: "v/poster", name: "Poster", say: "Every project is a sheet of coloured paper with its name in your caps from edge to edge, arranged after what the project does.", type: "Your caps, always huge. Your hand for bold, facts and buttons. Inter for reading." },
+  { k: "notebook", dir: "v/notebook", name: "Notebook", say: "Pictures on a plain sheet with your handwriting beside them, a different pen colour for each project.", type: "Your hand almost everywhere. Inter for the longer texts. Your caps are not used." },
+  { k: "toybox", dir: "v/toybox", name: "Toybox", say: "Flat coloured building blocks that touch and stand on each other. Each skill has its own colour and shape.", type: "Your caps for titles. Your hand for bold and buttons. Winky Sans for reading." },
+  { k: "programme", dir: "v/programme", name: "Programme", say: "The printed programme of a small festival: one brown ink on coloured papers, with pictures running off the edge.", type: "Your caps for titles. Your hand for bold. Grenze for reading." },
+  { k: "nightstage", dir: "v/nightstage", name: "Night stage", say: "A dark theatre in curtain red, where your name and each project stand on a lit floor.", type: "Your caps for names. Your hand for bold and quotes. Proza Libre for reading." },
+];

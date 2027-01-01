@@ -1,0 +1,14 @@
+/* the stones of the role buttons: they come out of their sockets, fly, break and are put back */
+.gems { position: absolute; left: 0; top: 0; width: 100%; height: 1px; overflow-x: clip; overflow-y: visible; pointer-events: none; }
+.gem { position: fixed; z-index: 8; left: 0; top: 0; pointer-events: auto; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; max-width: none; }
+.gem.up { z-index: 31; filter: drop-shadow(0 4px 4px rgb(19 21 43 / .3)); }
+.gem.chip { pointer-events: none; }
+/* while little Arthur has it, it hangs from his hand */
+.buddy-prop { left: 0; top: 0; width: 0; height: 0; }
+.buddy-prop .gem { position: absolute; transition: transform .13s; }
+.gems-on .roles button img { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.gems-on .roles button.empty img { cursor: pointer; filter: none; }
+.gem-drag, .gem-drag * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+.roles button.seated img, .gem.whole-again { animation: gem-lit .4s steps(5); }
+@keyframes gem-lit { from { filter: brightness(2.1); } to { filter: brightness(1); } }
+@media (prefers-reduced-motion: reduce) { .roles button.seated img, .gem.whole-again { animation: none; } .buddy-prop .gem { transition: none; } }

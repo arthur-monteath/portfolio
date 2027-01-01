@@ -4,9 +4,10 @@
 const Play = window.Play = (() => {
   const subs = {}, ideas = [], calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const root = new URL(".", document.currentScript.src).href, save = (k, v) => { try { localStorage.setItem("play-" + k, v); } catch {} }, read = k => { try { return localStorage.getItem("play-" + k); } catch { return null; } };
-  const P = { calm, root, save, read, ideas, home: !!document.querySelector(".hero"), world: null, role: null, reel: false,
+  const P = { calm, root, save, read, ideas, home: !!document.querySelector(".hero"), world: null, reel: false,
     on(n, f) { (subs[n] ??= new Set()).add(f); return () => subs[n].delete(f); },
     emit(n, d) { subs[n]?.forEach(f => { try { f(d); } catch (e) { console.error(n, e); } }); },
+    get role() { return window.Skill?.role || null; },
     get still() { const s = read0("still"); return s === null ? calm : s === "1"; },
     /* {id, title, blurb, kind: "presence" (only one at a time) or "place", on: default, start(), stop()} */
     add(i) { ideas.push(i); i.live = false; if (i.on) P.turn(i.id, true, true); P.emit("ideas"); },
@@ -32,7 +33,6 @@ const Play = window.Play = (() => {
   document.addEventListener("visibilitychange", () => E(document.hidden ? "away" : "back"));
   document.addEventListener("copy", () => E("copy", String(getSelection()).slice(0, 80)));
   document.addEventListener("click", e => { const t = e.target.closest("button, a"); if (!t) return;
-    if (t.dataset.role) setTimeout(() => { Play.role = t.getAttribute("aria-pressed") === "true" ? t.dataset.role : null; E("role", Play.role); });
     if (t.id === "clips") setTimeout(() => E("still", Play.still));
   }, true);
   /* sound is told from the clips themselves, so it is also heard when one goes quiet by scrolling away or because the reel starts */

@@ -1,0 +1,8 @@
+/* the name that breaks: a canvas for the loose tiles, over the hero and the top of the reel */
+.hero { position: relative; }
+.name-fall { position: absolute; left: 0; z-index: 4; pointer-events: none; max-width: none; display: none; }
+.name-fall.on { display: block; }
+.name-live .name canvas { touch-action: pan-y pinch-zoom; }
+.name-tile, .name-tile * { cursor: pointer !important; }
+.name-loose, .name-loose * { cursor: grab !important; }
+.name-drag, .name-drag * { cursor: grabbing !important; user-select: none; }

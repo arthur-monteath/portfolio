@@ -1,0 +1,262 @@
+/* WIDE SHEETS, MUCH AIR INSIDE.  A coloured sheet runs across the window and carries a name, a picture and a few words. All around it the page is white.
+   Order of this file: 1 typefaces, 2 tokens, 3 type, 4 header and hero, 5 reel, 6 sheets, 7 other work, 8 about, 9 foot, 10 project pages and the change from page to page,
+   then the windows: 11 low, 12 wide, 13 narrow, 14 phone and tablet.
+   Arthur Block names things (Arthur, the four projects) and writes Email at the end. Arthur Hand is every heading, fact and button. Inter is everything one reads. */
+
+/* ---------- 1. typefaces: "Site" is Inter below weight 550 and Arthur's own hand from 550 up ---------- */
+@font-face { font-family: "Site"; src: url("fonts/inter.woff2") format("woff2"); font-weight: 100 549; font-display: swap; }
+@font-face { font-family: "Site"; src: url("fonts/arthur-hand.woff2") format("woff2"); font-weight: 550 900; font-display: swap; size-adjust: 113%; }
+@font-face { font-family: "Arthur Hand"; src: url("fonts/arthur-hand.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Arthur Block"; src: url("fonts/arthur-block.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+/* ---------- 2. tokens ---------- */
+:root {
+  --page: #fff; --ink: #13152b; --soft: #4d5170; --his: #ffc91a;      /* yellow has one job: Arthur's own sheet */
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: 104px; --s7: 168px;
+  --t1: 1rem; --t2: 1.1875rem; --t3: 1.5rem; --t4: 2.25rem; --t5: 3.5rem;      /* 16 credits, 19 reading, 24 summaries, names and buttons, 36 titles, 56 sections */
+  --l1: 1.5; --l2: 1.55; --l3: 1.4;      /* the leading of the three steps one reads */
+  --M: max(5.6vw, (100vw - 1400px) / 2); --G: clamp(24px, 2.8vw, 40px); --gut: var(--M);
+  /* the grid: three columns between the margins. Lines a, b, c start a column, z ends the last. "full" and "end" are the edges of the window */
+  --cols: [a] minmax(0, 1fr) [b] minmax(0, 1fr) [c] minmax(0, 1fr) [z];
+}
+.babble, html:has(.case-top.babble) { --ground: #8c1822; --letter: #f8dca6; --on: #fff0d2; }
+.wibblets, html:has(.case-top.wibblets) { --ground: #3fca26; --letter: #0a2410; --on: #0a2410; }
+.soundplate, html:has(.case-top.soundplate) { --ground: #4a3f9c; --letter: #74f0b4; --on: #f4f1ff; }
+.turtle, html:has(.case-top.turtle) { --ground: #25b7de; --letter: #0a1f33; --on: #0a1f33; }
+
+/* ---------- 3. type ---------- */
+body { font: 400 var(--t2)/var(--l2) "Site", system-ui, sans-serif; }
+p, dd, li { text-wrap: pretty; }
+h2, h3, h4, .tell p, .note, .stage-note, .fig figcaption, .warn { text-wrap: balance; }      /* a few lines: no word alone on the last one. What stands in a column (.item p, .cv dd) fills it instead */
+.note, .stage-note, .fig figcaption, .item .by, .sec blockquote cite, body > footer p { font-size: var(--t1); line-height: var(--l1); }
+.snd, .warn { font-size: var(--t1); font-weight: 700; }
+h2.big { font: 800 var(--t5)/1 "Arthur Hand", sans-serif; letter-spacing: 0; }
+h3.group, .sec h2 { font: 800 var(--t4)/1.1 "Arthur Hand", sans-serif; letter-spacing: 0; }
+.nb { white-space: nowrap; }
+.todo { display: none !important; } .sec:has(.todo):not(:has(p, blockquote, figure, ul)) { display: none; }      /* notes waiting for Arthur's words */
+::selection { background: var(--ground, var(--ink)); color: var(--on, #fff); }
+
+/* every name is written at one size: the size of the letters of ARTHUR TRINDADE. --lead is where the first stroke starts, so the ink itself stands on the line. A line box of .82em holds the capitals exactly */
+:is(.band h2, .case-top h1, .next strong) { font: 400 var(--letters)/.82 "Arthur Block"; font-stretch: 100%; letter-spacing: 0; color: var(--letter); display: flex; flex-direction: column; gap: .1em; margin: 0; white-space: nowrap; overflow-wrap: normal; text-indent: 0; }
+.w { display: block; margin-left: calc(var(--lead, 0em) * -1); position: relative; top: .02em; width: max-content; }      /* and as much air above the ink as under it */
+.babble .w { --lead: .035em; } .wibblets .w { --lead: -.016em; } .soundplate .w { --lead: -.008em; } .soundplate .w + .w { --lead: .035em; } .turtle .w { --lead: -.035em; } .turtle .w + .w { --lead: .039em; }
+
+/* ---------- 4. header and hero ---------- */
+.top { position: relative; z-index: 1; display: grid; grid-template-columns: var(--cols); gap: 0 var(--G); align-items: baseline; padding: var(--s3) var(--M); font-size: var(--t2); font-weight: 400; }
+.top a, .top button { padding: 8px 0; text-underline-offset: .3em; font-weight: inherit; }
+.top .home { font-weight: 800; justify-self: start; }
+.top .right { grid-column: b / z; margin: 0; gap: 0 32px; } .top #clips { margin-left: auto; }
+/* opening */
+/* After Arthur's own sketch. The name stands low on the left with an empty stage above it: little Arthur walks along its top edge. What he does stands at C:
+   the sentence in short lines, then one stone to a row. The name and the last stone share a floor, and the reel starts at three quarters of the window */
+html { --letters: calc(var(--name) / 5.6); }      /* the drawn name and the typed ones, one size */
+:root { --name: calc(((100vw - 15px - 2 * var(--M) - 2 * var(--G)) / 3 * 2 + var(--G)) * .92); }      /* the width of ARTHUR TRINDADE: two columns less a breath, so it never leans on the words */
+.hero { --stone: 44px; --big: calc((100vw - 15px - 2 * var(--M) - 2 * var(--G)) / 3 / 8.4); --floor: 80px;
+  display: grid; grid-template-columns: var(--cols); gap: 0 var(--G); align-items: end; align-content: end; padding: var(--s3) var(--M) var(--floor); min-height: calc(min(74.5svh, var(--name) * 1.05) - 62px); }
+.name { grid-column: a / c; width: var(--name); }
+.name span { font-family: "Arthur Block"; font-weight: 400; font-stretch: 100%; letter-spacing: 0; font-size: 17cqw; line-height: .87; }
+.hero > div { grid-column: c / z; }
+.line { margin: 0 -.1em 0 -.05em; max-width: none; font: 800 var(--big)/1 "Arthur Hand", sans-serif; color: var(--ink); white-space: nowrap; }
+.hero .roles { margin: 32px 0 0; position: relative; }
+.hero .roles ul { display: grid; grid-template-columns: auto; justify-content: start; gap: 18px; margin-left: calc(var(--stone) * -.054); }
+.roles button { font-size: var(--t2); font-weight: 700; min-height: var(--stone); padding: 0; gap: var(--s2); } .roles button img { width: var(--stone); height: var(--stone); }
+.roles .say { display: none; position: absolute; inset: calc(100% + 10px) 0 auto; margin: 0; min-height: 0; font-size: var(--t1); line-height: 1.35; } .roles:has([aria-pressed="true"]) .say { display: block; }      /* it speaks only once a stone is given; an empty box there would keep little Arthur off the edge under it */
+.hero > div { transition: opacity .15s; } body:has(.buddy-fan.open) .hero > div { opacity: .12; }      /* while he holds the four stones out, the ones beside the name step back */
+html:not(.js) .hero .roles { display: block; } html:not(.js) .hero .roles button { pointer-events: none; } html:not(.js) .warn { display: none; }
+@media (min-width: 901px) and (max-height: 700px) { .hero { --stone: 36px; --floor: var(--s5); padding-top: var(--s4); & .roles { margin-top: 20px; } & .roles ul { gap: 10px; } } }
+@media (min-width: 1500px) and (min-height: 841px) { .hero { --stone: 48px; --floor: var(--s6); & .roles ul { gap: 20px; } } .hero .roles { margin-top: 48px; } }
+@media (max-width: 900px) {      /* one column: the stage, the name, the sentence, the stones */
+  :root { --name: calc(100vw - 2 * var(--M)); } .name { width: 100%; } .hero { --big: calc(var(--name) / 7); --stone: 40px; --floor: var(--s6); min-height: 0; padding-top: 104px; }
+  .name, .hero > div { grid-column: a / z; } .hero > div { margin-top: var(--s4); } .hero .roles { margin-top: var(--s4); } .hero .roles ul { gap: 14px; } .roles button { min-height: 44px; }
+}
+@media (min-width: 600px) and (max-width: 900px) { :root { --name: calc(100vw - 15px - 2 * var(--M)); } .hero { --big: 56px; } }
+/* end of opening */
+
+/* ---------- 5. reel: the picture hangs from B, its label stands on white at A. The whole row is the button ---------- */
+.reel { display: grid; grid-template-columns: var(--cols); gap: var(--s3) var(--G); padding: 0 var(--M) var(--s7); }
+.reel .screen { grid-column: b / z; background: var(--ink); }
+.go { inset: 0 0 0 calc((100% + var(--G)) / -2); width: auto; background: none; color: var(--ink); align-items: flex-start; gap: var(--s2); padding: 0; font-size: var(--t3); font-weight: 700; line-height: 1.2; }
+.go svg { width: 64px; } .go circle { fill: var(--ink); } .go path { fill: #fff; }
+.go span { padding-top: 5px; } .go small { font-size: var(--t1); font-weight: 400; line-height: var(--l1); color: var(--soft); }
+@media (min-width: 901px) { #reel { scroll-margin-block: 12svh; } .go { padding-right: calc(100% + var(--G)); clip-path: polygon(0 0, 100% 0, 100% 100%, calc((100% + var(--G)) / 3) 100%, calc((100% + var(--G)) / 3) 64px, 0 64px); } .go:focus-visible { clip-path: none; } }      /* the label and the picture are the button; the white under the label is not */
+.go:focus-visible { box-shadow: none; outline: 3px solid var(--ink); outline-offset: 6px; }
+.marks { grid-column: b / z; margin: 0; display: grid; grid: repeat(7, auto) / auto-flow minmax(0, 1fr); gap: 0 var(--G); font-size: var(--t2); }      /* read down: the film in the order of its minutes */
+.marks button { justify-self: start; text-align: left; min-height: 40px; padding: 0; font-weight: 400; } .marks button span { display: inline-block; min-width: 2.75em; font-size: var(--t1); font-weight: 400; margin: 0; }
+.note { grid-area: 1 / a; margin: calc(8rem - 64px + var(--s3)) 0 0; max-width: 30ch; }      /* under the label: one reads the warning before pressing */
+.reel:has(.playing) .note { margin: 0; }      /* while the film plays, the warning takes the place of the label */
+
+/* ---------- 6. the sheets, on the home page and at the head of a project page. All are built like the opening: the name low on the left, words and stones at C on the same floor.
+   Under them the picture from B with its label at A, like the reel ---------- */
+#work, .rest { display: grid; gap: var(--s7); }
+.band, .case-top { --pad: clamp(var(--s5), 11svh, var(--s6)); --gem: 36px; reading-flow: grid-order; display: grid; grid-template: auto auto / var(--cols); gap: var(--s5) var(--G); padding: var(--pad) var(--M); background: var(--ground); color: var(--on); }
+.band .txt { display: contents; }
+:is(.band h2, .case-top h1) { grid-area: 1 / a / 2 / c; align-self: end; }
+.tell { grid-area: 1 / c / 2 / z; align-self: end; font-size: var(--t3); line-height: var(--l3); } .tell p { margin: 0; max-width: 24ch; }
+.skills.icons { display: grid; justify-content: start; gap: 12px; margin: var(--s3) 0 0 calc(var(--gem) * -.054); }
+.skill { display: flex; align-items: center; gap: 12px; font: 700 var(--t2)/1.2 "Arthur Hand", sans-serif; } .band .icons img, .case-top .icons img { width: var(--gem); height: var(--gem); }
+.band > video, .case-top .stage { grid-area: 2 / b / 3 / z; } .band > video { width: 100%; height: auto; aspect-ratio: 16 / 9; background: color-mix(in srgb, var(--ground) 85%, #000); }
+.way { grid-area: 2 / a / 3 / b; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s3); } .way p { margin: 0; padding: 0; } .way .play { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); } .way .stage-note { padding: 0; max-width: 24ch; color: inherit; }
+.way strong { display: block; font-size: var(--t3); font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.band .open, .play a { background: var(--letter); color: var(--ground); font-weight: 700; font-size: var(--t2); line-height: 1.2; padding: 11px 14px 13px; text-decoration: none; text-wrap: balance; display: inline-block; }
+
+/* ---------- 7. other work ---------- */
+#more, #about { scroll-margin-top: calc(var(--s5) - var(--s7)); }      /* a link of the menu brings the heading near the top */
+.more { container-type: inline-size; padding: var(--s7) var(--M) 0; }
+.more { display: grid; grid-template-columns: var(--cols); gap: var(--s5) var(--G); align-items: start; } .more > :is(header, .rest) { grid-column: a / z; } .more > header { display: block; margin: 0 0 var(--s4); }
+h3.group { grid-column: a; border: 0; padding: 0; margin: 0; align-self: stretch; } h3.group span { display: block; max-width: 7em; position: sticky; top: var(--s4); }      /* the kind of work stands at A and waits there while its pieces pass, from B on, two in a row */
+.grid { grid-column: b / z; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--G); } .grid + h3.group, .grid + h3.group + .grid { margin-top: var(--s6); }
+.item, .item.wide { grid-column: span 1; } .item.wide:first-child { grid-column: 1 / -1; } .item.wide .shot video { aspect-ratio: 16 / 9; height: auto; }      /* one wide piece opens the games, as large as the reel */
+.grid > .item:first-child:nth-last-child(odd) { grid-column: 1 / -1; }      /* an odd number: the first is wide, so no cell stays empty */
+@media (min-width: 901px) { .more.also .grid, .rest + .grid { grid-column: a / z; grid-template-columns: repeat(3, minmax(0, 1fr)); & > .item:nth-child(n) { grid-column: span 1; } } }      /* sorted by a skill there is no label at A, so the pieces take all three columns */
+.shot { background: #dfe2ec; }
+
+.item .cap { margin-top: var(--s3); align-items: center; gap: 12px; }
+.item h4 { font-size: var(--t3); line-height: 1.15; font-weight: 800; letter-spacing: 0; }
+.item .icons { flex: none; gap: 3px; } .item .icons img { width: 26px; height: 26px; }
+.item p { font-size: var(--t2); line-height: var(--l2); margin-top: var(--s1); max-width: 34rem; }
+.item p > a { font-weight: 700; display: inline-block; }
+.snd, .warn.on { min-height: 44px; }
+.sorted { padding: var(--s6) var(--M) var(--s5); } .sorted h2 { max-width: 16em; } .sorted button { font-size: var(--t2); }
+.rest { margin: 0 calc(var(--M) * -1) var(--s6); } .more.also { padding-top: var(--s6); }
+
+/* ---------- 8. about: his own sheet ---------- */
+#about { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5) 0; padding: var(--s7) 0 var(--s6); border: 0; }
+#about > :is(h2, .words) { grid-area: auto; padding: 0 var(--M); }
+#about .kb { grid-area: auto; --kb: var(--his); --col: calc((100cqw - 2 * var(--M) - 2 * var(--G)) / 3); }
+#about .kb[style*="#63403a"] { --kb: #8c1822 !important; --kb-on: #fff0d2 !important; } #about .kb[style*="#45c83a"] { --kb: #3fca26 !important; }      /* its pads use the colours of the sheets */
+#about .kb-bar { flex-direction: column; justify-content: start; gap: var(--s2); width: var(--col); margin-left: var(--M); padding: var(--s5) 0 var(--s3); }      /* the words stay in the first column, clear of his face */
+#about .kb-big { font-size: var(--t3); line-height: 1.2; letter-spacing: 0; } #about .kb-small { font-size: var(--t2); font-weight: 400; line-height: var(--l2); } #about .kb-again { font-size: var(--t2); }
+/* the figure fills 73 of the 81 parts of its picture, from part 3.9: it stands from B to Z, or in the middle of them when the window is too low for his face and hands together */
+#about .kb-photo { --two: calc(2 * var(--col) + var(--G)); --w: min(var(--two) / .9025, (100svh - 24px) / .944); align-self: flex-start; margin-left: calc(var(--M) + var(--col) + var(--G) + (var(--two) - var(--w) * .9025) / 2 - var(--w) * .048); translate: none; }
+#about .kb-say { position: relative; } #about .stuck .kb-bar { background: none; }      /* the sheet fits the window, so the words stay in their place and never cross his face */
+#about .kb::after { content: none; }
+.cv { margin: 0 !important; display: grid; grid-template-columns: var(--cols); gap: var(--s3) var(--G); }      /* one to a row, like the facts of a project */
+.cv div { grid-column: a / z; display: grid; grid-template-columns: subgrid; gap: 4px var(--G); align-items: baseline; } .cv dt, .facts dt { font: 700 var(--t2)/1.3 "Arthur Hand", sans-serif; color: var(--ink); } .cv dd { grid-column: b / z; margin: 0; max-width: 34em; }
+
+/* ---------- 9. foot ---------- */
+/* Email is the one thing to do here, so it is written like a name, low on the left; the other two places stand at C, one to a row, on the same floor */
+body > footer#contact { position: relative; margin-top: -1px; box-shadow: 0 1px var(--ink); display: grid; grid-template-columns: var(--cols); gap: var(--s1) var(--G); padding: var(--s6) var(--M) var(--s5); }
+body > footer a { grid-column: c; justify-self: start; font: 700 var(--t4)/1.2 "Arthur Hand", sans-serif; text-decoration: none; } body > footer a + a + a { margin-bottom: -.2em; }
+body > footer a:first-child { grid-area: 1 / a / 3 / c; align-self: end; font: 400 var(--letters)/.82 "Arthur Block"; margin-left: -.038em; }
+body > footer p { grid-column: b / z; margin: var(--s6) 0 0; max-width: 34em; color: #c3c6dc; }
+
+/* one answer to the mouse everywhere: a line under the words */
+:is(.go:hover span, .band:hover .open, .play a:hover, .snd:hover, .warn:hover, .next:hover, body > footer a:hover) { text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .2em; }
+
+/* ---------- 10. project page: the sheet (name, sentence), then role and result, then the clip ---------- */
+body:has(.case-top) .top { background: var(--ground); color: var(--on); }
+.case-top { margin-top: -1px; padding-top: var(--s6); } .case-top .stage { padding: 0; }
+
+.facts { display: grid; grid-template-columns: var(--cols); gap: var(--s2) var(--G); padding: var(--s6) var(--M) 0; }
+.facts > div { grid-column: a / z; display: grid; grid-template-columns: subgrid; align-items: baseline; order: 2; }
+.facts dd { grid-column: b / z; margin: 0; font-weight: 400; line-height: var(--l2); max-width: 34em; }
+.facts > .job { order: 0; } .facts > .won { order: 1; } .facts > :first-child { margin-top: var(--s2); } .facts > :is(.job, .won) dd { font-size: var(--t3); font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.play a:focus-visible { outline-color: var(--on); }
+.stage { background: none; } .stage::after { content: none; }
+.sec { grid-template-columns: var(--cols); gap: var(--s3) var(--G); align-items: baseline; padding: var(--s6) var(--M) 0; }
+.sec h2 { max-width: 9em; } .sec .body { grid-column: b / z; max-width: 32em; } .sec .body > p + p { margin-top: var(--s3); }
+.sec blockquote, .sec .body > blockquote:first-child { border: 0; padding: 0; margin: var(--s4) 0; font: 700 var(--t4)/1.25 "Arthur Hand", sans-serif; text-wrap: pretty; } .sec .body > blockquote:first-child { margin-top: 0; } .sec .body > blockquote:last-child { margin-bottom: 0; }
+.sec blockquote p { text-indent: -.56em; }      /* the opening mark hangs in the gutter, the first letter stands on B */
+.sec blockquote cite { font-family: "Site", sans-serif; font-weight: 400; margin-top: var(--s2); }
+/* a picture starts on B with its caption at A. A tall one shares a row with a wide one. The widest runs from A to Z */
+.fig { container-type: inline-size; grid-template-columns: var(--cols); gap: var(--s4) var(--G); padding: var(--s5) var(--M) 0; }
+.fig figure { grid-column: a / z; display: grid; grid-template-columns: subgrid; align-items: start; }
+.fig figure > :is(img, .shot) { grid-area: 1 / b / 2 / z; } .fig figcaption { grid-area: 1 / a; margin: 0; max-width: 34em; }
+.fig figure[style*="--w:12"] > .shot { grid-column: a / z; } .fig figure[style*="--w:12"] figcaption { grid-area: 2 / a / 3 / c; margin-top: var(--s2); }
+.fig:is(.duo, .steps) figure { display: block; & figcaption { margin-top: var(--s2); } }
+.fig.duo figure:first-child { grid-column: a / b; & > img { height: calc(((100cqw - 2 * var(--G)) / 3 * 2 + var(--G)) * .5625); object-fit: cover; } } .fig.duo figure + figure { grid-column: b / z; }
+/* two pictures that belong together stand side by side at one height; restyle.py gives --r, the shape between theirs */
+.fig.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); & figure { grid-column: auto; display: block; & > :is(img, .shot) { aspect-ratio: var(--r); object-fit: cover; } & figcaption { margin-top: var(--s2); } } }
+@media (min-width: 901px) { .fig.pair { grid-template-columns: var(--cols); & figure:first-child { grid-column: b / c; } & figure + figure { grid-column: c / z; } } }      /* under the text, on B and C, like the pieces of Other work */
+/* the four steps of BabbleBlitz in one row and at one height: two on A and B, the two phone screens share C */
+.fig.steps { grid-template-columns: [a] minmax(0, 1fr) minmax(0, 1fr) [b] minmax(0, 1fr) minmax(0, 1fr) [c] minmax(0, 1fr) minmax(0, 1fr) [z]; --tall: calc((100cqw - 2 * var(--G)) / 3 / .95); }
+.fig.steps figure { grid-column: span 1; & > img { height: var(--tall); object-fit: cover; object-position: top; } } .fig.steps figure:first-child { grid-column: a / b; } .fig.steps figure:nth-child(2) { grid-column: b / c; }
+.next { display: grid; grid-template-columns: var(--cols); gap: var(--s3) var(--G); align-items: end; margin: var(--s7) 0 0; padding: var(--s6) var(--M); font: 700 var(--t3)/1.2 "Arthur Hand", sans-serif; }
+.next strong { grid-area: 1 / a / 2 / c; margin: 0; } .next:hover strong { text-decoration: none; }
+
+/* from a sheet to its page: the paper and the letters stay and find their new place, and the page changes around them at once.
+   Only a sheet or word that is in the window takes part (the timeline gives it its name), so nothing flies in from far away */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes here { from, to { view-transition-name: var(--vt); } } @keyframes gone { to { view-transition-name: none; } }
+  .band, .next, :is(.band, .next) .w { animation: here linear; animation-timeline: view(); }
+  .case-top, .case-top .w { view-transition-name: var(--vt); animation: gone linear forwards; animation-timeline: view(); animation-range: exit 99% exit 100%; }      /* a fresh page has no timeline yet when the change begins, so here the name is given and later taken away */
+}
+.band.babble, .case-top.babble, .next.babble { --vt: babble; } .babble .w { --vt: babble-1; } .babble .w + .w { --vt: babble-2; }
+.band.wibblets, .case-top.wibblets, .next.wibblets { --vt: wibblets; } .wibblets .w { --vt: wibblets-1; }
+.band.soundplate, .case-top.soundplate, .next.soundplate { --vt: soundplate; } .soundplate .w { --vt: soundplate-1; } .soundplate .w + .w { --vt: soundplate-2; }
+.band.turtle, .case-top.turtle, .next.turtle { --vt: turtle; } .turtle .w { --vt: turtle-1; } .turtle .w + .w { --vt: turtle-2; }
+.band, .case-top, .next { view-transition-class: sheet; }
+::view-transition-group(*) { animation-duration: .4s; animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
+/* only what lies on a sheet fades; the letters and the rest of the page are the new ones from the first moment, so nothing blinks */
+::view-transition-old(*) { display: none; } ::view-transition-new(*) { animation: none; }
+::view-transition-old(*.sheet) { display: block; animation: .2s linear both fade reverse; } ::view-transition-new(*.sheet) { animation: .3s .1s linear both fade; } ::view-transition-old(*.sheet):only-child { display: none; } ::view-transition-new(*.sheet):only-child { animation: none; }
+::view-transition-image-pair(*.sheet) { overflow: clip; }
+::view-transition-group(babble) { background: #8c1822; } ::view-transition-group(wibblets) { background: #3fca26; } ::view-transition-group(soundplate) { background: #4a3f9c; } ::view-transition-group(turtle) { background: #25b7de; }
+
+/* ---------- 11. low windows ---------- */
+@media (min-width: 901px) and (max-height: 840px), (min-width: 1500px) and (max-height: 960px) { .top { padding-block: var(--s1); } }
+@media (min-width: 901px) and (max-height: 840px) {
+  #about { gap: var(--s4) 0; scroll-margin-top: calc(var(--s3) - var(--s7)); } #about .kb-bar { padding-top: var(--s4); } #about .kb::before { flex-basis: var(--s3); }      /* the menu's About shows face, keys and hands at once */
+}
+
+/* ---------- the fifth sheet is Arthur's own: ABOUT stands on it like the name of a project ---------- */
+#about { padding-top: 0; margin-top: var(--s7); scroll-margin-top: 0; }
+#about > h2.big, #about > .kb { grid-area: 1 / 1 / 2 / 2; } #about > h2.big { z-index: 2; align-self: start; pointer-events: none; padding-top: var(--s5); font: 400 var(--letters)/.82 "Arthur Block"; }
+#about .kb-bar { padding-top: calc(var(--s5) + var(--letters) * .82 + var(--s3)); }
+
+/* ---------- 12. wide screens: the type takes one step up, the measure stops at 1400 ---------- */
+@media (min-width: 1500px) and (min-height: 841px) {
+  :root { --t1: 1.0625rem; --t2: 1.25rem; --t3: 1.75rem; --t4: 2.75rem; --t5: 4.375rem; } .band, .case-top { --gem: 42px; }
+}
+
+/* ---------- 13. narrow columns: a smaller step for the words on the sheets ---------- */
+@media (min-width: 901px) and (max-width: 1180px) {
+  :root { --t2: 1.125rem; --t3: 1.25rem; --t4: 1.75rem; --t5: 2.5rem; --s6: 80px; --s7: 128px; } .top { font-size: var(--t1); } .top .right { gap: 0 16px; }
+  .item .cap { gap: var(--s1); } .item .icons { gap: 2px; } .item .icons img { width: 24px; height: 24px; }
+}
+
+
+/* ---------- 14. phone and tablet: one column, so A, B and C are the same line. Same order, same rhythm ---------- */
+@media (max-width: 900px) {
+  :root { --M: max(24px, 6vw); --G: 0px; --s4: 32px; --s5: 48px; --s6: 72px; --s7: 112px; --t2: 1.125rem; --t3: 1.375rem; --t4: 1.75rem; --t5: 2.75rem;
+    --cols: [a b c] minmax(0, 1fr) [z]; }
+  /* the menu: name and switches, then the four places */
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0; padding: var(--s1) var(--M); } .top .right { display: contents; } .top .right a { order: 3; } .top::after { content: ""; order: 2; flex: 0 0 100%; }
+  .top a, .top button { min-height: 44px; min-width: 44px; padding: 8px 0; } .top button { font-size: var(--t1); } .top #clips { margin: 0; }
+  .reel .screen { margin-top: calc(64px + var(--s3)); } .go { inset: calc(-64px - var(--s3)) 0 0 0; } .note { grid-row: auto; margin: 0; }
+  .reel .note { order: 1; } .reel .marks { order: 2; }      /* the warning before the list */
+  .reel:has(.playing) { & .note { order: -1; min-height: 64px; } & .screen { margin-top: 0; } }      /* the warning fills the room of the label, so nothing moves */
+  .marks { grid: auto-flow / auto auto; justify-content: space-between; font-size: var(--t1); } .marks button { min-height: 44px; }
+
+  .band, .case-top { --pad: 80px; grid-template-rows: none; gap: var(--s4); & > *, .txt > * { grid-area: auto / a / auto / z; } } .case-top { padding-top: 72px; }
+  .tell p { max-width: 28ch; } .band > video, .case-top .stage { grid-area: auto / a / auto / z; order: 1; } .way { order: 2; } .top { reading-flow: flex-visual; } .next strong { grid-area: auto / a / auto / z; }
+
+  .item .icons { gap: 4px; } .item .icons img { width: 32px; height: 32px; }
+  .grid { gap: var(--s5) var(--s3); } .item p { max-width: 34em; } .item p > a { padding: 9px 0; min-width: 44px; }
+  .more { gap: var(--s4) 0; } h3.group span { position: static; max-width: none; } .grid { grid-column: a / z; } .more > header { margin-bottom: 0; }
+  #about { gap: var(--s4) 0; } #about .kb-bar { width: auto; margin: 0; flex-direction: row; justify-content: space-between; padding: calc(var(--s5) + var(--letters) * .82 + var(--s3)) var(--M) var(--s2); } #about .kb::before { flex-basis: calc(var(--s5) + var(--letters) * .82 + 112px); } #about .kb-photo { --w: min(100cqw, 560px); margin-left: 0; align-self: center; }
+  body > footer#contact { row-gap: 0; } body > footer a:first-child { grid-area: auto / a / auto / z; margin-bottom: var(--s4); } body > footer a + a { padding: 6px 0; }
+  .cv { gap: var(--s3) 0; } .cv dd, .facts dd { grid-column: a / z; }
+
+  .facts { gap: var(--s3); } .facts dd { margin-top: 4px; }
+  .fig figure > :is(img, .shot), .fig figcaption, .fig figure[style*="--w:12"] figcaption { grid-area: auto / a / auto / z; } .fig figure figcaption { margin-top: var(--s2); }
+  .fig.pair { grid-template-columns: minmax(0, 1fr); } .fig.duo figure:first-child, .fig.duo figure + figure { grid-column: a / z; } .fig.duo figure:first-child > img { height: auto; }
+  .fig.steps { grid-template-columns: 1fr 1fr; column-gap: var(--s2); } .fig.steps figure:nth-child(n) { grid-column: auto; & > img { height: auto; max-height: none; aspect-ratio: 4 / 5; } }
+}
+@media (min-width: 600px) and (max-width: 900px) {      /* a tablet: pairs, all on the same second line */
+  .top { column-gap: 32px; } .top .home, .top .right a:last-of-type { margin-right: auto; }
+  .marks, .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s3); } .marks { grid-template-rows: repeat(7, auto); grid-auto-flow: column; }
+  .fig.steps { column-gap: var(--s3); }
+  .fig.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s3); } .fig.duo { grid-template-columns: 1fr 2fr; column-gap: var(--s3); } .fig.duo figure:first-child { grid-column: 1; & > img { height: calc((100cqw - var(--s3)) / 1.5 * .5625); } } .fig.duo figure + figure { grid-column: 2; }
+  .item.wide:first-child { grid-column: 1 / -1; } .item .cap { gap: var(--s1); }
+}
+@media (max-width: 599px) {
+  .top { font-size: var(--t1); } .top .home { margin-right: auto; } .top button { margin-left: 12px; color: color-mix(in srgb, var(--on, var(--soft)) var(--tone, 100%), var(--ground, transparent)); } body:has(.case-top) .top { --tone: 80%; }
+  .snd, .warn.on { position: static; width: 100%; min-height: 48px; } .snd { margin-top: -1px; }      /* under the small picture, not on it */
+  .grid > .item:nth-child(n):nth-last-child(n) { grid-column: 1 / -1; } .marks button:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 379px) { .marks { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s1); } .marks button { display: flex; align-items: baseline; line-height: 1.25; padding: 12px 0; } .marks button span { flex: none; min-width: 0; margin-right: 6px; } .top .home { flex: 0 0 100%; } .item .icons { gap: 2px; & img { width: 28px; height: 28px; } } .top button { order: 4; } }
+@media (max-width: 345px) { .marks { grid-template-columns: minmax(0, 1fr); } }
+@media (pointer: coarse) { .top a, .top button, .marks button, body > footer a { min-height: 44px; } }

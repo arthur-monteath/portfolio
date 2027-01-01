@@ -1,0 +1,37 @@
+/* The hall at the end of the page. --s is one pixel of the picture, --t one pixel of the letters; fire.js sets both to whole screen pixels. */
+.fire { --t: 2px; --s: 4px; position: relative; overflow: clip; background: var(--ink); color: #efe6cf; font: 400 calc(var(--t) * 10)/calc(var(--t) * 12) Keeper, "Mona Sans", sans-serif; -webkit-font-smoothing: none; font-synthesis: none; letter-spacing: 0; }
+.fire canvas { display: block; max-width: none; image-rendering: pixelated; }
+.fire canvas.can { cursor: pointer; }
+.fire canvas.torch, .fire-light { cursor: var(--torch, pointer); }
+.fire p, .fire ul { margin: 0; padding: 0; list-style: none; max-width: none; }
+.fire [hidden] { display: none; }
+.fire button { font: inherit; }
+.fire-light, .fire-box { border: calc(var(--t) * 7) solid #0f1022; border-image: var(--frame) var(--slice) stretch; background: #0f1022; background-clip: padding-box; will-change: transform; /* its own layer, so letters are drawn without coloured edges */ }
+.fire-light { position: absolute; padding: var(--t) calc(var(--t) * 5) calc(var(--t) * 2); color: #ffd257; white-space: nowrap; }
+.fire-light:is(:hover, :focus-visible) { color: #0f1022; background-color: #ffd257; outline: 0; }
+/* sticky: wherever the page is scrolled when he starts talking, the whole box is on screen */
+.fire-side { position: absolute; display: flex; flex-direction: column; pointer-events: none; }
+.under .fire-side { display: contents; }
+.fire-box { position: sticky; top: 12px; bottom: 12px; flex: none; pointer-events: auto; padding: calc(var(--t) * 3) calc(var(--t) * 5) calc(var(--t) * 4); animation: fire-open .16s steps(3, jump-none); }
+.under .fire-box { margin: 0 12px; }
+@keyframes fire-open { from { clip-path: inset(38% 0); } to { clip-path: inset(0); } }
+.fire-box:focus { outline: 0; }
+.fire-head { display: flex; align-items: flex-start; justify-content: space-between; gap: calc(var(--t) * 6); color: #ffb53e; margin-bottom: calc(var(--t) * 3); }
+.fire-mute { flex: none; background: none; border: 0; padding: 0; color: #a7a3c0; text-align: right; }
+.fire-mute::before { content: "♪ "; content: "♪ " / ""; }
+.fire-mute:hover { color: #fff; }
+.fire-say { overflow-wrap: anywhere; text-wrap: pretty; min-height: calc(var(--t) * 24); cursor: default; }
+.fire-say i { font-style: normal; visibility: hidden; }
+.fire-box ul { margin-top: calc(var(--t) * 5); }
+.fire-box li :is(a, button) { display: block; width: 100%; background: none; border: 0; padding: 0 0 0 calc(var(--t) * 15); text-align: left; text-decoration: none; color: #b9b4d2; position: relative; }
+.fire-box li a { text-decoration: underline; text-decoration-thickness: var(--t); text-underline-offset: calc(var(--t) * 2); text-decoration-skip-ink: none; }
+.fire-box li .on { color: #ffd257; }
+.fire-box li .on::before { content: "☞"; content: "☞" / ""; position: absolute; left: 0; }
+.fire :is(a, button):focus-visible { outline: 0; }
+.fire:not(.mouse) :is(.fire-mute, li a, li button):focus-visible { background: #ffd257; color: #0f1022; box-shadow: 0 0 0 var(--t) #ffd257; }
+.fire + footer { padding-block: clamp(24px, 2.6vw, 40px); }
+@media (pointer: coarse) { .fire-box li :is(a, button) { padding-block: max(0px, calc((44px - var(--t) * 12) / 2)); } .fire-light { padding: calc(var(--t) * 3) calc(var(--t) * 2); } .fire-mute { padding: 10px 0 10px 16px; margin: -10px 0; } }
+@media (max-width: 379px) { .fire-mute { padding-left: 0; } .fire-mute::before { content: none; } }
+@media (prefers-reduced-motion: reduce) { .fire-box { animation: none; } }
+@media (forced-colors: active) { .fire-box li .on { text-decoration: underline; } }
+#lost.under { display: flex; flex-direction: column; justify-content: center; }
